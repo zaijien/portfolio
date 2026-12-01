@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>策略研究 · LocalQuant</title>
+<link id="workbench-style" rel="stylesheet" href="/static/strategy.css">
+<script>
+if (location.protocol === "file:") {
+  document.getElementById("workbench-style").setAttribute("href", "./strategy.css");
+}
+</script>
+</head>
+<body>
+<main id="file-entry" class="file-entry" hidden>
+  <div class="file-entry-card">
+    <div class="wordmark">LocalQuant</div>
+    <h1>打开策略研究工作台</h1>
+    <p>任务记录、行情和回测由本机服务提供。请从工作台入口继续。</p>
+    <a id="file-workbench" class="primary-link" href="http://127.0.0.1:8777/strategy">进入本机工作台</a>
+    <p class="small">如果浏览器显示无法连接，请先启动 LocalQuant 工作台。</p>
+  </div>
+</main>
+<header class="topbar" id="workbench-header">
+  <div class="wordmark"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>LocalQuant</div>
+  <nav aria-label="工作台栏目">
+    <a href="/">公告研究</a><a href="/strategy" aria-current="page">策略研究</a><a href="/sentiment">板块情绪</a><a href="/technical">技术快照</a>
+  </nav>
+</header>
+<div class="workspace" id="workbench">
+  <aside class="rail" aria-label="任务记录">
+    <div class="rail-heading">
+      <h2>任务记录</h2><button class="rail-new" id="new-research" type="button">＋ 新建研究</button>
+    </div>
+    <label class="search-label"><span class="visually-hidden">搜索任务</span>
+      <input id="history-search" type="search" placeholder="搜索代码、策略或状态" autocomplete="off">
+    </label>
+    <ul class="history" id="history"></ul>
+    <details id="engine-check" class="engine-check"><summary>QBot / Backtrader 接入验收</summary>
+      <p class="small" id="engine-status" aria-live="polite"></p>
+      <p><a href="/api/strategy/engine-check" download="QBOT-ENGINE-CHECK.json">下载逐笔验证记录</a></p>
+    </details>
+  </aside>
+  <main class="content">
+    <div id="create-view">
+      <div class="page-heading">
+        <h1 id="create-heading" tabindex="-1">新建策略研究</h1>
+        <p>先确定研究范围，再核对策略参数。</p>
+      </div>
+      <section class="create-panel" aria-labelledby="create-heading">
+        <form id="new-job">
+          <fieldset class="setup-group">
+            <legend>研究对象</legend>
+            <div class="setup-grid">
+              <label>策略或对照方式<select name="comparison" aria-describedby="strategy-note">
+              <option value="market_only">周度价格动量</option>
+              <option value="historical_momentum">历史候选池 · 20/60/120 日动量</option>
+              <option value="all_a_momentum">沪深北全 A · 60 日动量</option>
+              <option value="sma_cross">双均线交叉（单只沪股）</option>
+              <option value="boll_bands">布林带均值回归（单只沪股）</option>
+              <option value="standard" hidden>历史三组对照</option>
+              </select><span class="small" id="strategy-note"></span></label>
+              <label id="stock-setting">目标股票代码<input name="stocks" required placeholder="例如 603386" autocomplete="off" aria-describedby="stock-note">
+              <span id="stock-note" class="small">多只股票可用逗号或空格分隔。</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="setup-group">
+            <legend>验证口径</legend>
+            <div class="setup-grid">
+              <label id="validation-setting">数据资格<select name="validation_mode">
+                <option value="strict">严格时点检查</option>
+                <option value="exploratory">探索性回测</option>
+              </select></label>
+              <label id="all-a-setting" hidden>三市历史证据包<select name="all_a_dataset">
+                <option value="">尚无已登记资料</option>
+              </select></label>
+              <label id="all-a-st-setting" hidden><input type="checkbox" name="all_a_exclude_st" checked> 排除当时的 ST 和 *ST</label>
+              <label id="all-a-cutoff-setting" hidden>信号截止（北京时间）<input name="all_a_decision_cutoff" type="time" min="15:00" max="23:59" value="15:00" required disabled></label>
+              <label id="action-setting" hidden>公司行为资料<select name="action_dataset">
+                <option value="">未选择（缺资料时会阻断）</option>
+              </select></label>
+            </div>
+            <p class="small" id="qualification-note">严格检查信号的实际可用时间。正式历史验证仍依赖行情和股票池证据。</p>
+          </fieldset>
+          <fieldset class="setup-group">
+            <legend>回测范围</legend>
+            <div class="setup-grid range-grid">
+            <label>开始日期<input name="start" type="date" required></label>
+            <label>结束日期<input name="end" type="date" required></label>
+            <label>初始资金（元）<input name="initial_cash" type="number" min="1000" max="100000000" step="0.01" value="100000" required></label>
+            </div>
+          </fieldset>
+          <fieldset id="signal-settings" class="setup-group">
+            <legend>附加信号（可选）</legend>
+            <div id="signal-toggles">
+              <label><input type="checkbox" name="use_announcements"> 对照公告信号</label>
+              <label><input type="checkbox" name="use_sentiment"> 对照行业情绪</label>
+            </div>
+            <div class="setup-grid">
+            <label id="announcement-setting">公告信号<select name="announcement_mode">
+              <option value="recorded_in_time">按实际生成时间</option>
+              <option value="historically_reconstructed">历史重放（查找公告原文并重建信号）</option>
+            </select></label>
+            <label id="sentiment-setting">历史情绪数据集<select name="sentiment_dataset" aria-describedby="sentiment-status">
+              <option value="">未选择</option>
+            </select><span class="small" id="sentiment-status" aria-live="polite">正在读取情绪数据集…</span></label>
+            </div>
+          </fieldset>
+          <details class="research-options">
+            <summary>研究方向（可选）</summary>
+            <label><span class="visually-hidden">要验证的策略假设</span><textarea name="goal" rows="2" maxlength="2000" placeholder="填写想验证的策略假设"></textarea></label>
+            <label>放弃或判定失败的条件（可选）<textarea name="failure_condition" rows="2" maxlength="2000"></textarea></label>
+          </details>
+          <div class="form-footer">
+            <button type="submit" class="primary">下一步：审核参数</button>
+            <button type="button" id="check-quote-coverage">检查本地行情</button>
+            <p class="error" id="create-error" role="alert" hidden></p>
+          </div>
+          <div id="quote-coverage" aria-live="polite" hidden></div>
+        </form>
+      </section>
+    </div>
+    <div id="job" hidden></div>
+  </main>
+</div>
+<script>
+if (location.protocol === "file:") {
+  document.getElementById("workbench-header").hidden = true;
+  document.getElementById("workbench").hidden = true;
+  document.getElementById("file-entry").hidden = false;
+  if (/^#[0-9a-f]{32}$/.test(location.hash)) {
+    document.getElementById("file-workbench").href += location.hash;
+  }
+} else {
+  const script = document.createElement("script");
+  script.src = "/static/strategy.js";
+  document.body.append(script);
+}
+</script>
+</body>
+</html>

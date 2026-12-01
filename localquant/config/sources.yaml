@@ -1,0 +1,70 @@
+# 数据源登记表
+#
+# ADR-001 决策 1：不预选数据源。阶段三用同一批 20 个样本对 2~3 个源做实测比较。
+#
+# 硬性规则：
+#   1. 业务代码禁止直接调用供应商 API，必须经过 data_layer/sources/ 适配器。
+#   2. 任一源失效时，必须能换源而不改上层。
+#   3. 两源不一致时不得简单取其一：保留双方原始记录、差异与最终采用理由。
+
+version: 1
+probe_sample_size: 20
+
+# 评估维度与权重（用于阶段三打分，不允许事后调整权重）
+evaluation_criteria:
+  - id: coverage
+    label: 覆盖率
+    weight: high
+    question: 20 个样本中实际能拿到多少？
+  - id: timestamp_precision
+    label: 时间精度
+    weight: high
+    question: 能否提供精确到分钟的发布时间？
+  - id: history
+    label: 历史可用性
+    weight: high
+    question: 能否获取历史公告，而非仅近期公告？
+  - id: stability
+    label: 数据稳定性
+    weight: high
+    question: 同一条记录多次获取是否一致？
+  - id: fields
+    label: 字段完整性
+    weight: high
+    question: 代码、类型、发布时间、原始文件是否齐全？
+  - id: cost
+    label: 获取成本
+    weight: medium
+    question: API 限额、积分、付费、维护成本
+  - id: license
+    label: 使用许可
+    weight: medium
+    question: 是否允许本项目所需的保存、分析与后续使用？
+
+# 候选源：阶段三填写实测结果，status 从 unevaluated 变为 adopted / rejected
+sources:
+  - id: exchange_sse
+    kind: announcement
+    label: 上交所官方披露
+    status: unevaluated
+    note: 时间戳权威，含披露时刻；需确认历史归档与抓取规则
+  - id: exchange_szse
+    kind: announcement
+    label: 深交所官方披露
+    status: unevaluated
+    note: 同上
+  - id: cninfo
+    kind: announcement
+    label: 巨潮资讯网
+    status: unevaluated
+    note: 公告最全；PDF 解析成本高，精确时刻需从页面推断
+  - id: tushare_pro
+    kind: market
+    label: Tushare Pro
+    status: unevaluated
+    note: 字段规范，有除权因子与涨跌停价；需成本与权限确认
+  - id: akshare
+    kind: market
+    label: AkShare
+    status: unevaluated
+    note: 零成本；接口随上游改版失效，时间戳与历史深度待验证

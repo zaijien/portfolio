@@ -1,0 +1,11 @@
+{
+  "name": "websearch",
+  "version": "0.1.0",
+  "description": "联网搜索插件：CLI/HTTP 双形态，Bing/百度多源回退，结果压缩供楷生成层直接用",
+  "type": "tool",
+  "entry": "entry.js",
+  "entry_py": "search_api.py",
+  "control_port": 8085,
+  "default_enabled": false,
+  "author": "楷项目组"
+}

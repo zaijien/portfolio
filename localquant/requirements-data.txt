@@ -1,0 +1,13 @@
+# Optional adapters for online historical quotes and sector data.
+# NOTE: ASCII-only, see requirements.txt for the reason.
+
+baostock==0.9.4
+xlrd==2.0.2
+
+# A-share data source candidates (keep only the adopted ones after the probe)
+# akshare>=1.14
+# tushare>=1.4
+
+# Parsing helpers (add as needed by the chosen source)
+# lxml>=5.2
+# beautifulsoup4>=4.12

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>楷 · 一体化平台</title>
+<style>
+  :root{
+    --bg:#14161a; --card:#1d2128; --card2:#242933; --line:#333a45;
+    --text:#e8eaf0; --dim:#8a93a5; --ok:#3ddc84; --err:#ff5d5d; --warn:#ffc857;
+    --acc:#4aa8ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:14px;padding:20px}
+  h1{font-size:20px;margin-bottom:4px}
+  .sub{color:var(--dim);margin-bottom:18px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;flex:1;min-width:220px}
+  .card h3{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block}
+  .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .card .desc{color:var(--dim);font-size:12px;margin-bottom:10px}
+  .btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 14px;cursor:pointer;font-size:13px;margin-right:6px}
+  .btn:hover{border-color:var(--acc)}
+  .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+  .btn.danger:hover{border-color:var(--err);color:var(--err)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:18px}
+  .panel h2{font-size:16px;margin-bottom:10px}
+  .tabs{display:flex;gap:6px;margin-bottom:8px}
+  .tab{padding:5px 14px;border-radius:6px;cursor:pointer;background:var(--card2);border:1px solid var(--line);font-size:13px}
+  .tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+  .logbox{background:#0d0f13;border:1px solid var(--line);border-radius:8px;padding:10px;height:300px;overflow-y:auto;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;color:#c6cdd8}
+  .logbox .tail{color:var(--dim);font-style:italic;padding:4px 0}
+  .cfg-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .cfg-row:last-child{border-bottom:none}
+  .cfg-key{width:190px;font-weight:600;font-size:13px}
+  .cfg-desc{color:var(--dim);font-size:12px;width:260px}
+  .cfg-input{flex:1;min-width:220px;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 10px;font-size:13px}
+  .cfg-input[readonly]{opacity:.55}
+  textarea.cfg-input{resize:vertical;min-height:94px;white-space:pre-wrap}
+  .cfg-group{font-size:14px;font-weight:700;color:var(--acc);padding:12px 0 6px;border-top:1px solid var(--line);margin-top:12px}
+  .cfg-group:first-child{margin-top:0;border-top:none}
+  .monitor-card{flex:0 1 auto;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .monitor-card h3{font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .monitor-card .desc{color:var(--dim);font-size:12px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0d0f13;border:1px solid var(--acc);color:var(--text);padding:10px 20px;border-radius:8px;display:none;z-index:99;max-width:80vw}
+  .toast.err{border-color:var(--err)}
+  .toast.ok{border-color:var(--ok)}
+  .banner{color:var(--warn);font-size:12px;margin-top:6px}
+  /* ---- 调试观测 ---- */
+  .dbg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .dbg-box{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px}
+  .dbg-box h4{font-size:13px;margin-bottom:6px;color:var(--acc)}
+  .dbg-body{font-size:12px;color:#c6cdd8;font-family:Consolas,monospace;white-space:pre-wrap;max-height:170px;overflow:auto;line-height:1.5}
+  .dbg-wide{grid-column:1/-1}
+  .dbg-off{color:var(--warn);font-size:12px}
+</style>
+</head>
+<body>
+<h1>🐱 楷 · 一体化平台</h1>
+<div class="sub">运行 / 日志 / 配置 / 备份 — 仅本机访问（127.0.0.1:8090）</div>
+
+<div class="row" id="procCards"></div>
+
+<div class="row" id="monitorRow">
+  <div class="monitor-card">
+    <h3><span class="dot" id="mActive"></span>主动模式 <span id="mActiveText" style="font-weight:normal;color:var(--dim);font-size:12px">…</span></h3>
+    <div class="desc">F9 热键实时切换 · 开启=主动搭话/欢迎/抛话题</div>
+  </div>
+  <div class="monitor-card">
+    <h3><span class="dot" id="mLocal"></span>本地处理 <span id="mLocalText" style="font-weight:normal;color:var(--dim);font-size:12px">…</span></h3>
+    <div class="desc">EP2后台杂活走本地Ollama(qwen3:8b) · 对话回复仍走云端</div>
+  </div>
+  <div class="monitor-card">
+    <h3><span class="dot" id="mConv"></span>ADV对话 <span id="mConvText" style="font-weight:normal;color:var(--dim);font-size:12px">…</span></h3>
+    <div class="desc">F10 热键切换 · 开启=楷主动找你聊/监听你 · <span id="mConvSub" style="color:var(--accent)">…</span></div>
+  </div>
+  <div class="monitor-card">
+    <h3><span class="dot" id="mSolo"></span>SOLO模式 <span id="mSoloText" style="font-weight:normal;color:var(--dim);font-size:12px">…</span></h3>
+    <div class="desc" style="margin-bottom:6px">凯一个人撑场时用 · 独播会显式告诉凯"主播不在场"</div>
+    <button class="btn" id="btnSoloCover" onclick="setSolo('代播')">🌙 代播</button>
+    <button class="btn" id="btnSoloAlone" onclick="setSolo('独播')">🎤 独播</button>
+  </div>
+  <div class="monitor-card" style="cursor:pointer" onclick="toggleCollect()">
+    <h3><span class="dot" id="mCollect"></span>采集模式 <span id="mCollectText" style="font-weight:normal;color:var(--dim);font-size:12px">…</span></h3>
+    <div class="desc">点击切换 · 开启=精简Prompt自由输出 · 对话打mode=collect标记</div>
+  </div>
+  <div class="monitor-card" style="cursor:pointer" onclick="toggleAsrCorrect()">
+    <h3><span class="dot" id="mAsrCorr"></span>ASR纠错 <span id="mAsrCorrText" style="font-weight:normal;color:var(--dim);font-size:12px">…</span></h3>
+    <div class="desc">点击切换 · 开启=识别后LLM纠错(修错字补漏字) · 关闭=低延迟直接用原文</div>
+  </div>
+</div>
+
+<div class="row">
+  <button class="btn primary" onclick="act('/api/start_all','全部启动')">▶ 全部启动</button>
+  <button class="btn danger" onclick="act('/api/stop_all','全部停止')">⏹ 全部停止</button>
+  <button class="btn" onclick="doBackup()">📦 一键备份</button>
+  <button class="btn" onclick="refresh()">🔄 刷新状态</button>
+</div>
+
+<div class="panel">
+  <h2>🔬 调试观测 <span style="color:var(--dim);font-size:12px">只读 · 每5秒刷新 · 不含密钥</span>
+    <button class="btn" style="float:right" onclick="loadDebug()">立即刷新</button></h2>
+  <div id="dbgOff" class="dbg-off" style="display:none">kai 未运行或调试接口不可用</div>
+  <div class="dbg-grid">
+    <div class="dbg-box"><h4>EP1 · 最近一次调用</h4><div class="dbg-body" id="dbgEp1">…</div></div>
+    <div class="dbg-box"><h4>EP1 · 思考过程（如有）</h4><div class="dbg-body" id="dbgThink">…</div></div>
+    <div class="dbg-box"><h4>记忆召回（向量 + 摘要）</h4><div class="dbg-body" id="dbgRecall">…</div></div>
+    <div class="dbg-box"><h4>情绪 XY · 最近轨迹</h4><div class="dbg-body" id="dbgMood">…</div></div>
+    <div class="dbg-box"><h4>内心写照 token</h4><div class="dbg-body" id="dbgInner">…</div></div>
+    <div class="dbg-box"><h4>EP2 负载状态</h4><div class="dbg-body" id="dbgLoad">…</div></div>
+    <div class="dbg-box dbg-wide"><h4>最近礼物事件</h4><div class="dbg-body" id="dbgGift">…</div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>📄 实时日志 <button class="btn" style="float:right" onclick="clearLog()">清空日志</button></h2>
+  <div class="tabs" id="logTabs"></div>
+  <div class="logbox" id="logbox"><div class="tail">等待日志…</div></div>
+</div>
+
+<div class="panel">
+  <h2>⚙️ 配置白名单 <span style="color:var(--dim);font-size:12px">改完需重启对应进程生效；Cookie/密钥脱敏显示</span></h2>
+  <div id="cfgList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROC_ORDER = ["server","vector","kai","danmu","live2d"];
+const MANUAL_PROCS = ["look"];  // 单独启动的进程（不随全部启动）
+let curLog = "kai", logOffset = {}, logPollTimer = null;
+
+function $(id){return document.getElementById(id)}
+
+function toast(msg, ok){
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast " + (ok ? "ok" : "err");
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.style.display="none", 2600);
+}
+
+async function api(url, method, body){
+  try{
+    const opt = {method: method || "GET", headers:{"Content-Type":"application/json"}};
+    if(body) opt.body = JSON.stringify(body);
+    const r = await fetch(url, opt);
+    return await r.json();
+  }catch(e){ return {ok:false, msg:"请求失败: "+e.message}; }
+}
+
+async function act(url, label){
+  const r = await api(url, "POST");
+  if(r.ok){ toast((r.msg||label)+" 完成", true); }
+  else toast(r.msg || (label+" 失败"), false);
+  refresh();
+}
+
+async function refresh(){
+  const r = await api("/api/status");
+  if(!r.ok) return;
+  const box = $("procCards");
+  box.innerHTML = "";
+  PROC_ORDER.forEach(name=>{
+    const p = r.processes[name];
+    if(!p) return;
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <h3><span class="dot ${p.running?'on':''}"></span>${name}
+        <span style="color:var(--dim);font-size:12px;font-weight:normal">${p.running?'运行中':'已停止'}</span></h3>
+      <div class="desc">${p.desc}</div>
+      <button class="btn ${p.running?'':'primary'}" onclick="proc('${name}','${p.running?'stop':'start'}')">${p.running?'⏹ 停止':'▶ 启动'}</button>
+      <button class="btn" onclick="proc('${name}','restart')">🔄 重启</button>`;
+    box.appendChild(div);
+  });
+  // 单独启动的进程（look）
+  MANUAL_PROCS.forEach(name=>{
+    const p = r.processes[name];
+    if(!p) return;
+    const div = document.createElement("div");
+    div.className = "card";
+    div.style.borderStyle = "dashed";
+    div.innerHTML = `
+      <h3><span class="dot ${p.running?'on':''}">🎯</span>${name}
+        <span style="color:var(--dim);font-size:12px;font-weight:normal">${p.running?'运行中':'已停止'}</span></h3>
+      <div class="desc">${p.desc}</div>
+      <button class="btn ${p.running?'':'primary'}" onclick="proc('${name}','${p.running?'stop':'start'}')">${p.running?'⏹ 停止':'▶ 启动'}</button>
+      <button class="btn" onclick="proc('${name}','restart')">🔄 重启</button>`;
+    box.appendChild(div);
+  });
+}
+
+async function proc(name, action){
+  await act(`/api/${action}/${name}`, `${name} ${action}`);
+}
+
+// ---------- 日志 ----------
+function initLogTabs(){
+  const box = $("logTabs");
+  box.innerHTML = "";
+  [...PROC_ORDER, ...MANUAL_PROCS].forEach(name=>{
+    const b = document.createElement("div");
+    b.className = "tab" + (name===curLog?" active":"");
+    b.textContent = name;
+    b.onclick = ()=>{ curLog = name; initLogTabs(); $("logbox").innerHTML = '<div class="tail">等待日志…</div>'; logOffset[curLog] = 0; pollLog(true); };
+    box.appendChild(b);
+  });
+}
+
+async function pollLog(force){
+  if(!logOffset[curLog]) logOffset[curLog] = 0;
+  const r = await api(`/api/logs/${curLog}?offset=${logOffset[curLog]}`);
+  if(r.ok){
+    const box = $("logbox");
+    if(r.text){
+      box.insertAdjacentHTML("beforeend", r.text);
+      box.scrollTop = box.scrollHeight;
+    }
+    logOffset[curLog] = r.offset;
+  }
+}
+
+async function clearLog(){
+  await api(`/api/logs/${curLog}/clear`, "POST");
+  $("logbox").innerHTML = '<div class="tail">已清空</div>';
+  logOffset[curLog] = 0;
+}
+
+// ---------- 状态指示灯 ----------
+async function loadMonitor(){
+  const r = await api("/api/monitor");
+  const on = (r.ok && r.active_mode !== undefined);
+  const set = (id, val, ok) => {
+    $(id).className = "dot" + (val ? " on" : "");
+  };
+  if(on){
+    set("mActive", r.active_mode, true);
+    $("mActiveText").textContent = r.active_mode ? "已开启" : "已关闭";
+    set("mLocal", r.use_local_bg, true);
+    $("mLocalText").textContent = r.use_local_bg ? "本地" : "云端";
+    set("mCollect", r.collect_mode, true);
+    $("mCollectText").textContent = r.collect_mode ? "已开启" : "已关闭";
+    if(r.asr_correct === null || r.asr_correct === undefined){
+      $("mAsrCorr").className = "dot"; $("mAsrCorrText").textContent = "未启用";
+    } else {
+      set("mAsrCorr", r.asr_correct, true);
+      $("mAsrCorrText").textContent = r.asr_correct ? "已开启" : "已关闭";
+    }
+    // SOLO 双模式（off/代播/独播）
+    const sm = r.solo_mode || "off";
+    const smMap = {"代播": "代播中", "独播": "独播中", "off": "关闭"};
+    set("mSolo", sm !== "off", true);
+    $("mSoloText").textContent = smMap[sm] || sm;
+    const bC = $("btnSoloCover"), bA = $("btnSoloAlone");
+    if(bC) bC.className = "btn" + (sm === "代播" ? " primary" : "");
+    if(bA) bA.className = "btn" + (sm === "独播" ? " primary" : "");
+    // ADV对话状态（conv_engine：enabled/muted/ptt）
+    const cv = r.conv;
+    if(cv){
+      set("mConv", cv.enabled, true);
+      $("mConvText").textContent = cv.enabled ? "已开启" : "已关闭";
+      const sub = [];
+      if(cv.muted) sub.push("静音中");
+      if(cv.ptt) sub.push("临时监听中");
+      $("mConvSub").textContent = sub.length ? sub.join(" · ") : (cv.enabled ? "监听待命" : "未启用");
+    } else {
+      $("mConv").className = "dot"; $("mConvText").textContent = "未启用";
+      $("mConvSub").textContent = "";
+    }
+  } else {
+    $("mActive").className = "dot"; $("mActiveText").textContent = "kai未运行";
+    $("mLocal").className = "dot";  $("mLocalText").textContent = "kai未运行";
+    $("mCollect").className = "dot"; $("mCollectText").textContent = "kai未运行";
+    $("mAsrCorr").className = "dot"; $("mAsrCorrText").textContent = "kai未运行";
+    $("mSolo").className = "dot"; $("mSoloText").textContent = "kai未运行";
+    $("mConv").className = "dot"; $("mConvText").textContent = "kai未运行";
+    $("mConvSub").textContent = "";
+  }
+}
+
+// ---------- ASR纠错切换 ----------
+async function toggleAsrCorrect(){
+  const cur = await api("/api/asr_correct");
+  const next = !cur.asr_correct;
+  await api("/api/asr_correct", "POST", {enabled: next});
+  loadMonitor();
+}
+
+// ---------- SOLO 双模式切换（点同一档=切回 off）----------
+async function setSolo(mode){
+  const cur = await api("/api/solo_mode");
+  const next = (cur.solo_mode === mode) ? "off" : mode;
+  const r = await api("/api/solo_mode", "POST", {mode: next});
+  if(r && r.code === 0){ toast("SOLO模式 → " + (next === "off" ? "关闭" : next)); }
+  else { toast("切换失败", false); }
+  loadMonitor();
+}
+
+// ---------- 采集模式切换 ----------
+async function toggleCollect(){
+  const cur = await api("/api/collect_mode");
+  const next = !cur.collect_mode;
+  await api("/api/collect_mode", "POST", {enabled: next});
+  loadMonitor();
+}
+
+// ---------- 配置 ----------
+async function loadConfigs(){
+  const r = await api("/api/config");
+  if(!r.ok) return;
+  const box = $("cfgList");
+  box.innerHTML = "";
+  const note = document.createElement("p");
+  note.textContent = "设置保存在本机。保存后重启相关进程。密钥和 Cookie 只显示配置状态。";
+  box.appendChild(note);
+  const groups = {};
+  Object.keys(r.configs).forEach(key=>{
+    const g = r.configs[key].group || "其他";
+    (groups[g] = groups[g] || []).push(key);
+  });
+  Object.keys(groups).forEach(g=>{
+    const gDiv = document.createElement("div");
+    gDiv.className = "cfg-group"; gDiv.textContent = "▸ " + g;
+    box.appendChild(gDiv);
+    groups[g].forEach(key=>{
+      const c = r.configs[key];
+      const row = document.createElement("div");
+      row.className = "cfg-row";
+      const label = document.createElement("label");
+      label.className = "cfg-key";
+      label.textContent = c.desc;
+      const hint = document.createElement("div");
+      hint.className = "cfg-desc";
+      hint.textContent = c.environment ? `${key} · 由环境变量设置` : key;
+      const input = document.createElement(c.type === "text" ? "textarea" : c.type === "bool" ? "select" : "input");
+      input.className = "cfg-input";
+      input.dataset.type = c.type;
+      input.disabled = c.environment;
+      label.htmlFor = input.id = `cfg-${key}`;
+      if(c.type === "bool") {
+        input.add(new Option("开启", "true"));
+        input.add(new Option("关闭", "false"));
+      } else if(c.type === "secret") {
+        input.type = "password";
+        input.autocomplete = "new-password";
+        input.placeholder = c.configured ? "已配置，输入新值可替换" : "尚未配置";
+      } else {
+        if(c.type === "int") { input.type = "number"; input.min = "0"; }
+      }
+      if(c.value !== null) input.value = c.value;
+      const buttons = document.createElement("div");
+      for(const [title, reset] of [["保存", false], [c.type === "secret" ? "清除" : "恢复默认", true]]) {
+        const button = document.createElement("button");
+        button.className = reset ? "btn" : "btn primary";
+        button.textContent = title;
+        button.disabled = c.environment;
+        button.onclick = () => saveCfg(key, input, reset);
+        buttons.appendChild(button);
+      }
+      row.append(label, hint, input, buttons);
+      box.appendChild(row);
+    });
+  });
+}
+
+async function saveCfg(key, el, reset){
+  let val = el.dataset.type === "text" ? el.value : el.value.trim();
+  if(el.dataset.type === "bool") val = (el.value === "true");
+  if(el.dataset.type === "int") val = val === "" ? null : Number(val);
+  if(!reset && el.dataset.type === "secret" && val === "") {
+    toast("请输入新值，或使用清除按钮", false); return;
+  }
+  const r = await api("/api/config", "POST", {key, value: reset ? null : val, reset});
+  toast(r.msg || "保存完成", r.ok);
+  if(r.ok) loadConfigs();
+}
+
+async function doBackup(){
+  const r = await api("/api/backup", "POST");
+  if(r.ok) toast("备份完成 → " + r.dst, true);
+  else toast("备份失败", false);
+}
+
+// ---------- 调试观测 ----------
+const D = v => (v === null || v === undefined || v === "") ? "—" : v;
+function fmtNeed(need){
+  if(!need) return "—";
+  const on = Object.keys(need).filter(k => need[k]);
+  return on.length ? on.join(", ") : "（无）";
+}
+async function loadDebug(){
+  const r = await api("/api/debug");
+  const off = $("dbgOff");
+  if(!r || !r.ok){
+    off.style.display = "block";
+    off.textContent = "kai 未运行或调试接口不可用" + (r && r.msg ? "：" + r.msg : "");
+    return;
+  }
+  off.style.display = "none";
+  const ep1 = r.ep1 || {}, rc = r.recall || {}, mood = r.mood || {};
+  const inner = r.inner || {}, load = r.ep2_load || {}, gift = r.gift || {};
+  $("dbgEp1").textContent =
+    `对象: ${D(ep1.uid_type)} | 来源: ${D(ep1.source)}` + (ep1.age_sec !== null && ep1.age_sec !== undefined ? ` | ${ep1.age_sec}s前` : "") + "\n" +
+    `意图: ${D(ep1.plan && ep1.plan.intent)} | 语气: ${D(ep1.plan && ep1.plan.tone)} | 深度: ${ep1.depth ? "是" : "否"}\n` +
+    `注入段: ${fmtNeed(ep1.plan && ep1.plan.need)}\n` +
+    `system长度: ${D(ep1.system_len)} | 历史条数: ${D(ep1.history_n)} | 公共聊天: ${D(ep1.global_chat_n)} | max_tokens: ${D(ep1.max_tokens)}\n` +
+    `用户说: ${D(ep1.user_excerpt)}`;
+  $("dbgThink").textContent = r.ep1_thinking ? r.ep1_thinking : "（本轮无思考内容 / 模型未返回 thinking）";
+  $("dbgRecall").textContent =
+    `向量命中: ${D(rc.vector_hit_count)} 条 | 查询: ${D(rc.vector_query)}\n` +
+    ((rc.vector_hits && rc.vector_hits.length) ? rc.vector_hits.map(h => "- " + h).join("\n") : "- （无命中）") + "\n" +
+    `摘要命中: ${rc.summary_injected ? "是" : "否"} | 摘要token≈${D(rc.summary_token_est)}`;
+  const traj = mood.traj || [];
+  $("dbgMood").textContent =
+    `当前 X=${D(mood.x)} Y=${D(mood.y)}\n` +
+    `基准(${D(mood.base_x)}, ${D(mood.base_y)}) · 脉冲(${D(mood.pulse_x)}, ${D(mood.pulse_y)})\n` +
+    `轨迹 ${traj.length} 点:\n` +
+    (traj.length ? traj.map(p => `  ${new Date(p.ts * 1000).toLocaleTimeString()} [${p.src}] x=${p.x} y=${p.y}`).join("\n") : "  —");
+  $("dbgInner").textContent =
+    `是否注入: ${inner.injected ? "是" : "否"}\n字符数: ${D(inner.chars)}\nestimated tokens: ${D(inner.token_est)}`;
+  const skips = load.skips ? Object.entries(load.skips).map(([k, v]) => `${k}:${v}`).join("  ") : "";
+  $("dbgLoad").textContent =
+    `保护开关: ${load.enabled ? "开" : "关"} | 窗口: ${D(load.window_sec)}s\n` +
+    `窗口调用: ${D(load.used)} / ${D(load.limit)}（硬顶 ${D(load.hard_ceiling)}，关键预留 ${D(load.reserve)}）\n` +
+    `累计跳过: ${D(load.skip_total)}\n` +
+    `跳过明细: ${skips || "—"}`;
+  $("dbgGift").textContent = gift.digest ? gift.digest : "（最近窗口内无礼物事件）";
+}
+
+// ---------- 主循环 ----------
+initLogTabs();
+refresh();
+loadConfigs();
+loadMonitor();
+loadDebug();
+setInterval(refresh, 5000);
+setInterval(()=>pollLog(false), 2000);
+setInterval(loadMonitor, 5000);
+setInterval(loadDebug, 5000);
+</script>
+</body>
+</html>

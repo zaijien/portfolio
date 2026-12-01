@@ -1,0 +1,11 @@
+{
+  "name": "soundboard",
+  "version": "0.1.0",
+  "description": "音效库插件：pygame.mixer 多通道叠加播放内核 + HTTP API，供楷主动调用及外部面板手操",
+  "type": "tool",
+  "entry": "entry.js",
+  "entry_py": "sfx_api.py",
+  "control_port": 8086,
+  "default_enabled": false,
+  "author": "楷项目组"
+}

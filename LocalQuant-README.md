@@ -1,5 +1,7 @@
 # LocalQuant Agent · A 股本地量化研究工作台
 
+[公开源码](localquant/) · [配置模板](localquant/config/.env.example)
+
 LocalQuant Agent 面向 A 股公告事件研究、行情分析和策略验证。项目提供 Python 命令行和本地 Web 工作台，可组织研究证据、运行策略实验并追溯结果。项目目前处于研究阶段。
 
 ## 功能

@@ -1,0 +1,81 @@
+{
+  "name": "sts2_agent",
+  "version": "0.2.0",
+  "description": "杀戮尖塔2 直播插件（阶段1：状态面板 + 人工手操）。上游是 STS2-Agent MOD 的本机 HTTP API（GET /health /state，POST /action）；本插件只做客户端与面板，不含决策模型。",
+  "type": "tool",
+  "entry": "entry.js",
+  "control_port": 8091,
+  "default_enabled": false,
+  "author": "楷项目组",
+  "actions": [
+    {
+      "id": "state",
+      "label": "读当前状态",
+      "path": "/state",
+      "hint": "原始载荷，约 4k-9.5k tokens（MOD 文档口径）→ 按需点，别当轮询源",
+      "params": []
+    },
+    {
+      "id": "play_card",
+      "label": "出牌",
+      "path": "/play",
+      "hint": "act 的快捷方式；序号必须来自最新状态（card_index 来自 combat.hand）",
+      "params": [
+        {
+          "name": "card_index",
+          "label": "手牌序号 card_index",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "target_index",
+          "label": "目标序号 target_index（不需要就留空）",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "end_turn",
+      "label": "结束回合",
+      "path": "/end_turn",
+      "hint": "act 的快捷方式",
+      "params": []
+    },
+    {
+      "id": "act",
+      "label": "任意动作（透传）",
+      "path": "/act",
+      "hint": "action 必须是当前状态 available_actions 里的名字；本插件不维护动作目录，也不做中文映射",
+      "params": [
+        {
+          "name": "action",
+          "label": "动作名 action",
+          "type": "text",
+          "required": true,
+          "placeholder": "choose_map_node"
+        },
+        {
+          "name": "card_index",
+          "label": "card_index",
+          "type": "number"
+        },
+        {
+          "name": "target_index",
+          "label": "target_index",
+          "type": "number"
+        },
+        {
+          "name": "option_index",
+          "label": "option_index",
+          "type": "number"
+        },
+        {
+          "name": "reason",
+          "label": "reason（进 MOD 的决策日志）",
+          "type": "text",
+          "placeholder": "人工手操"
+        }
+      ]
+    }
+  ]
+}

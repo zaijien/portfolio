@@ -1,0 +1,74 @@
+# LocalQuant Agent 全局配置
+# 本文件不含任何密钥。密钥只放 config/.env（已在 .gitignore 中排除）。
+
+project:
+  name: LocalQuant-Agent
+  version: "0.1.0"
+
+time:
+  # ADR-001 约束 1：全项目唯一时区。所有 datetime 必须带时区，naive 时间一律拒绝。
+  timezone: Asia/Shanghai
+  # A 股连续竞价时段（用于判断"是否在盘中"，不用于撮合）
+  sessions:
+    morning: ["09:30", "11:30"]
+    afternoon: ["13:00", "15:00"]
+  # 交易日历来源：阶段三数据探针确定后填写
+  calendar_source: null
+
+data:
+  root: data
+  raw_dir: data/raw
+  processed_dir: data/processed
+  features_dir: data/features
+  snapshot_dir: data/snapshots
+
+database:
+  path: database/research.db
+  foreign_keys: true
+  journal_mode: WAL
+
+as_of:
+  # as_of 必须由调用方显式传入，禁止默认取 now()（ADR-001 约束 5）
+  policy: explicit
+  # unknown 时间精度的事件不得进入回测样本（§4.2）
+  reject_unknown_precision: true
+  # day 精度样本：保留但单独分层，不与 minute 混合统计
+  keep_day_precision: true
+
+llm:
+  # 阶段四默认：DeepSeek Flash（便宜、够用），Pro 只在需要时按 tier 切换。
+  # 模型 id 不写在这里，而是放 config/.env（密钥同文件），避免配置项与密钥分离。
+  default_provider: deepseek
+  tier: flash                  # flash | pro
+  base_url: https://api.deepseek.com
+  cache_enabled: true
+  cache_dir: .cache/llm
+  max_retries: 2               # schema/引文校验失败后的纠正重试次数
+  timeout_seconds: 300
+  max_tokens: 8000             # 推理模型会把 reasoning 计入 completion，给小了会返回空
+  # 任何单次调用的成本上限（美元），超出即失败而非静默继续
+  max_cost_per_call_usd: 0.10
+  # 思考模式：DeepSeek 默认开启，会很吃 completion token。
+  # 结构化抽取类任务可以先关；需要更强推理时再开。切换方式见
+  # https://api-docs.deepseek.com/guides/thinking_mode
+  thinking: enabled            # enabled | disabled
+  reasoning_effort: low        # low | high | max（仅 thinking=enabled 时生效）
+  # 单价（每 100 万 token，美元）。2026-11-17 核对官方价格页。
+  # 峰时 = UTC 周一至周五 01:00-04:00 与 06:00-10:00，其余为谷时（周末全谷时）。
+  pricing:
+    deepseek-flash:
+      input_miss_peak: 0.30
+      input_miss_offpeak: 0.15
+      output_peak: 1.20
+      output_offpeak: 0.60
+      source: https://api-docs.deepseek.com/quick_start/pricing/
+    deepseek-v4-pro:
+      input_miss_peak: 1.32
+      input_miss_offpeak: 0.66
+      output_peak: 3.96
+      output_offpeak: 1.98
+      source: https://api-docs.deepseek.com/quick_start/pricing/
+
+logging:
+  level: INFO
+  dir: logs

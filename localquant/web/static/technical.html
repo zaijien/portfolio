@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技术快照 · LocalQuant</title>
+<link rel="stylesheet" href="/static/technical.css">
+<script src="/static/market.js" defer></script>
+<script src="/static/technical.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <nav aria-label="工作台栏目">
+    <span class="brand">LocalQuant</span>
+    <a href="/">公告研究</a><a href="/strategy">策略研究</a><a href="/sentiment">板块情绪</a>
+    <a href="/technical" aria-current="page">技术快照</a>
+  </nav>
+</header>
+<main>
+  <h1>日线技术快照</h1>
+  <p class="note">沪市个股与上证指数对照，使用本地未复权日线。截止时间按北京时间计算，查询使用已结束的交易日。</p>
+  <form id="query" class="panel">
+    <label>沪市股票代码<input name="stock" required inputmode="numeric" pattern="(?:60|68)[0-9]{4}" maxlength="6" placeholder="例如 600048"></label>
+    <label>起始日期<input type="date" name="start" required></label>
+    <label>截止时间<input type="datetime-local" name="as_of" required></label>
+    <button id="run" type="submit">生成快照</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="result" hidden>
+    <section class="panel">
+      <div class="heading">
+        <div><h2 id="title"></h2><p id="coverage" class="note"></p></div>
+        <button id="download" type="button" class="secondary">下载快照 JSON</button>
+      </div>
+      <canvas id="chart" role="img" aria-label="个股日线价格和成交量"></canvas>
+      <p id="chart-missing" class="note" hidden>该区间没有可绘制的成交日线。</p>
+    </section>
+    <section class="panel">
+      <h2>技术指标</h2>
+      <div class="table">
+        <table><thead><tr><th scope="col">指标</th><th scope="col">个股</th><th scope="col">上证指数</th>
+          <th scope="col">个股相对指数</th></tr></thead><tbody id="metrics"></tbody></table>
+      </div>
+      <p class="note">指标使用截止日向前连续有成交的日线。空缺以「—」显示。</p>
+    </section>
+    <details class="panel"><summary>行情覆盖与来源</summary><div id="sources"></div></details>
+  </div>
+</main>
+</body>
+</html>

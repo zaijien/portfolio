@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 密钥（唯一允许的密钥文件，永不入库）
+config/.env
+
+# 原始与派生数据：不入库
+data/raw/
+data/processed/
+data/features/
+# data/snapshots 例外：它存放冻结的实验输入（样本清单），必须入库才能复现
+data/snapshots/**/*.pdf
+data/snapshots/**/*.parquet
+!data/**/.gitkeep
+
+# 数据库文件（schema 由 migrations 管理，数据不入库）
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+
+# LLM 请求缓存
+.cache/
+
+# 日志
+logs/
+*.log
+
+# 工具缓存
+.pytest_cache/
+.pytest_tmp/
+pytest-of-*/
+pip-build-tracker-*/
+pip-install-*/
+pip-ephem-wheel-cache-*/
+.ruff_cache/
+.mypy_cache/
+.probe/
+
+# 系统
+.DS_Store
+Thumbs.db
+web/.server.pid
+web/server.log
+web/server.err.log
+

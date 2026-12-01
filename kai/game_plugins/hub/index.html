@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>插件统筹页 · 楷</title>
+<style>
+  :root{--ink:#1f2430;--muted:#64748b;--line:#e2e8f0;--bg:#f5f6fa;--ok:#16a34a;--off:#94a3b8;--warn:#b45309;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;
+         display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:9}
+  header h1{font-size:17px;margin:0}
+  header .meta{color:var(--muted);font-size:12.5px}
+  header .sp{flex:1}
+  button{font:13px/1.4 inherit;padding:6px 13px;border:1px solid var(--line);background:#fff;
+         border-radius:7px;cursor:pointer;color:var(--ink)}
+  button:hover{background:#f1f5f9}
+  button.pri{background:#2563eb;border-color:#2563eb;color:#fff}
+  button.pri:hover{background:#1d4ed8}
+  button.dan{color:#b91c1c;border-color:#fecaca}
+  button.dan:hover{background:#fef2f2}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  main{padding:20px 22px 60px;max-width:1500px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 16px;
+        box-shadow:0 1px 3px rgba(16,24,40,.05);display:flex;flex-direction:column;gap:11px}
+  .chead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .cname{font-size:15.5px;font-weight:600}
+  .cid{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}
+  .badge{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .b-ok{background:#dcfce7;color:#166534}
+  .b-off{background:#e2e8f0;color:#475569}
+  .desc{color:#334155;font-size:12.8px}
+  .kv{color:var(--muted);font-size:12.3px}
+  .kv code{background:#f1f5f9;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ops{border-top:1px dashed var(--line);padding-top:11px;display:flex;flex-direction:column;gap:8px}
+  .op{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .op label{min-width:78px;font-size:12.6px;color:#334155}
+  input[type=text],input[type=number],select{font:12.7px/1.5 inherit;padding:5px 9px;
+        border:1px solid var(--line);border-radius:6px;width:170px;background:#fff;color:var(--ink)}
+  pre{background:#0f172a;color:#cbd5e1;border-radius:8px;padding:9px 11px;font-size:12px;
+      max-height:190px;overflow:auto;margin:0;white-space:pre-wrap;word-break:break-all}
+  details summary{cursor:pointer;color:var(--muted);font-size:12.4px}
+  .empty{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted)}
+  .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  input[type=range]{width:190px;vertical-align:middle;accent-color:#2563eb}
+  .rv{display:inline-block;min-width:42px;font:12px ui-monospace,Menlo,Consolas,monospace;color:#0f172a}
+  .queue{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+  .qhead{font-size:12.4px;color:#334155;font-weight:600;display:flex;gap:8px;align-items:center}
+  .qrow{display:flex;gap:9px;font-size:12.4px;align-items:baseline}
+  .qrow b{flex:0 0 110px;color:var(--muted);font-weight:600}
+  .qrow span{flex:1;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+  <h1>插件统筹页</h1>
+  <span class="meta" id="meta">加载中…</span>
+  <span class="sp"></span>
+  <button onclick="load(true)">刷新</button>
+</header>
+<main>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty" style="display:none">
+    没扫到插件。约定：<code>game_plugins/&lt;插件目录&gt;/manifest.json</code> 存在即会被自动发现。
+  </div>
+</main>
+
+<script>
+let LAST = [];
+let BUSY = {};
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+async function api(path){
+  const r = await fetch(path, {cache:"no-store"});
+  let j = null;
+  try { j = await r.json(); } catch(e){ j = {ok:false, error:"返回不是 JSON"}; }
+  return j;
+}
+
+function jsonBlock(o){
+  if (o == null) return "<pre>(无)</pre>";
+  let t;
+  try { t = JSON.stringify(o, null, 2); } catch(e){ t = String(o); }
+  return "<pre>" + esc(t) + "</pre>";
+}
+
+// param=参数声明；plg=插件（要读它的实时 /status）；aid=操作 id
+function renderInput(p, plg, aid){
+  const pid = plg.id, nm = p.name, id = "i_" + pid + "_" + aid + "_" + nm;
+  const label = esc(p.label || nm);
+  const ph = p.placeholder ? ' placeholder="' + esc(p.placeholder) + '"' : '';
+  const req = p.required ? ' title="必填"' : '';
+  if (p.type === "select" && Array.isArray(p.options)){
+    const opts = p.options.map(o=>{
+      const v = (typeof o === "object") ? o.value : o;
+      const l = (typeof o === "object") ? (o.label||o.value) : o;
+      const sel = (p.value != null && String(p.value) === String(v)) ? " selected" : "";
+      return '<option value="'+esc(v)+'"'+sel+'>'+esc(l)+'</option>';
+    }).join("");
+    return '<label for="'+id+'">'+label+'</label><select id="'+id+'" data-p="'+esc(nm)+'">'+opts+'</select>';
+  }
+  if (p.type === "range"){
+    // 【2026-10-16 修回弹】滑块初值必须取**实时值**，不能取 manifest 里写死的 value：
+    //   面板每 6s 重渲染一次，取写死的 500 就会把刚调好的值弹回去（实测踩过）。
+    //   约定：实时值取 `/status` 里**与该操作 id 同名**的字段（volume ← status.volume）——
+    //   按"操作 id ↔ 状态字段名"约定，通用、不写死某个插件。
+    const mn = (p.min != null) ? p.min : 0, mx = (p.max != null) ? p.max : 100;
+    const st = (p.step != null) ? p.step : 1;
+    const _live = (plg.status && plg.status[aid] != null) ? plg.status[aid] : p.value;
+    const vv = (_live != null) ? _live : mn;
+    return '<label for="'+id+'">'+label+'</label>'
+      + '<input id="'+id+'" data-p="'+esc(nm)+'" type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+vv+'"'
+      + ' oninput="document.getElementById(\''+id+'_v\').textContent=this.value"'
+      + (p.apply_on_change ? ' onchange="doAction(\''+pid+'\',\''+aid+'\',null)"' : '')
+      + '><span class="rv" id="'+id+'_v">'+vv+'</span>';
+  }
+  const ty = (p.type === "number") ? "number" : "text";
+  const val = (p.value != null) ? ' value="' + esc(p.value) + '"' : '';
+  return '<label for="'+id+'">'+label+'</label><input id="'+id+'" data-p="'+esc(nm)+'" type="'+ty+'"'+ph+val+req+'>';
+}
+
+// 队列面板：任何插件只要 /status 里带 current 或 *_queue 列表，就**常驻**渲染成队列块。
+// 认的是**数据形状**不是插件名 —— 换插件、加插件都不用改这里。
+function queueHTML(status){
+  if (!status || typeof status !== "object") return "";
+  const lists = Object.keys(status).filter(k => /_queue$/.test(k) && Array.isArray(status[k]));
+  const hasCur = Object.prototype.hasOwnProperty.call(status, "current");
+  if (!lists.length && !hasCur) return "";
+  const LAB = {vip_queue: "观众插队", normal_queue: "正常队列"};
+  let h = '<div class="queue"><div class="qhead">播放队列<span class="tag">常驻显示</span></div>';
+  if (hasCur) h += '<div class="qrow"><b>正在播</b><span>' + esc(status.current || "（没有在播）") + '</span></div>';
+  for (const k of lists){
+    const arr = status[k] || [];
+    h += '<div class="qrow"><b>' + esc(LAB[k] || k) + '</b><span>'
+       + (arr.length ? esc(arr.join(" ／ ")) : "（空）") + '</span></div>';
+  }
+  return h + '</div>';
+}
+
+function cardHTML(p){
+  const on = !!p.online;
+  const acts = Array.isArray(p.actions) ? p.actions : [];
+  const src = p.actions_source === "manifest" ? '<span class="tag">能力来自 manifest 声明</span>'
+            : (p.actions_source === "probed" ? '<span class="tag">能力按接口探测得到（无需改插件）</span>' : '');
+  let ops = "";
+  if (acts.length){
+    ops = acts.map(a=>{
+      const aid = esc(a.id);
+      const inputs = (a.params||[]).map(x=>renderInput(x, p, a.id)).join("");
+      return '<div class="op"><button class="pri" onclick="doAction(\''+esc(p.id)+'\',\''+aid+'\',this)">'
+           + esc(a.label || a.id) + '</button>' + inputs + '</div>';
+    }).join("");
+  } else {
+    ops = '<div class="op"><span class="tag">没声明 actions，也没探到已知接口 → 通用面板</span></div>'
+        + '<div class="op"><label>接口路径</label><input id="rp_'+esc(p.id)+'" type="text" value="/status" placeholder="/list 或 /search"></div>'
+        + '<div class="op"><label>查询串</label><input id="rq_'+esc(p.id)+'" type="text" placeholder="q=天气&top=3"></div>'
+        + '<div class="op"><button class="pri" onclick="doRaw(\''+esc(p.id)+'\',this)">调用</button></div>';
+  }
+  return ''
+  + '<div class="card" id="card_'+esc(p.id)+'">'
+  +   '<div class="chead"><span class="cname">'+esc(p.name)+'</span>'
+  +     '<span class="cid">'+esc(p.id)+'</span>'
+  +     '<span class="badge '+(on?'b-ok':'b-off')+'">'+(on?'在线':'离线')+'</span>'
+  +     (p.version?'<span class="tag">v'+esc(p.version)+'</span>':'')
+  +     (p.enabled?'<span class="tag">enabled</span>':'')
+  +   '</div>'
+  +   '<div class="desc">'+esc(p.description)+'</div>'
+  +   '<div class="kv">控制端口 <code>'+esc(p.port||'-')+'</code>　入口 <code>'+esc(p.entry||'-')+'</code></div>'
+  +   '<div class="row">'
+  +     '<button '+(on?'disabled':'')+' onclick="doStart(\''+esc(p.id)+'\',this)">启动</button>'
+  +     '<button class="dan" '+(on?'':'disabled')+' onclick="doStop(\''+esc(p.id)+'\',this)">停止</button>'
+  +     '<button onclick="doLog(\''+esc(p.id)+'\')">看日志</button>'
+  +   '</div>'
+  +   queueHTML(p.status)
+  +   '<div class="ops">'+(src?'<div class="op">'+src+'</div>':'')+ops+'</div>'
+  +   '<details><summary>health / status</summary><div id="st_'+esc(p.id)+'">'
+  +      jsonBlock({health:p.health, status:p.status})
+  +   '</div></details>'
+  +   '<div id="res_'+esc(p.id)+'" style="display:none"></div>'
+  + '</div>';
+}
+
+function render(){
+  const grid = document.getElementById("grid");
+  document.getElementById("empty").style.display = LAST.length ? "none" : "block";
+  grid.innerHTML = LAST.map(cardHTML).join("");
+}
+
+async function load(showBusy){
+  const g = document.getElementById("grid");
+  if (showBusy) g.style.opacity = .5;
+  const j = await api("/api/plugins");
+  g.style.opacity = 1;
+  if (!j || !j.ok){ document.getElementById("meta").textContent = "读插件列表失败: " + (j && j.error); return; }
+  LAST = j.plugins || [];
+  render();
+  const on = LAST.filter(p=>p.online).length;
+  document.getElementById("meta").textContent = "共 " + LAST.length + " 个插件（在线 " + on + "）· 列表由 manifest.json 动态扫描生成";
+}
+
+function setRes(pid, obj){
+  const d = document.getElementById("res_" + pid);
+  if (!d) return;
+  d.style.display = "block";
+  let t; try { t = JSON.stringify(obj, null, 2); } catch(e){ t = String(obj); }
+  d.innerHTML = "<pre>" + esc(t) + "</pre>";
+}
+
+function setBusy(btn, on, text){
+  if (!btn) return;
+  if (on){ btn.dataset.t = btn.textContent; btn.textContent = text || "…"; btn.disabled = true; }
+  else { if (btn.dataset.t) btn.textContent = btn.dataset.t; btn.disabled = false; }
+}
+
+async function doStart(pid, btn){
+  setBusy(btn, true, "启动中…");
+  const j = await api("/api/start?id=" + encodeURIComponent(pid));
+  setBusy(btn, false);
+  setRes(pid, j);
+  await load();
+}
+async function doStop(pid, btn){
+  setBusy(btn, true, "停止中…");
+  const j = await api("/api/stop?id=" + encodeURIComponent(pid));
+  setBusy(btn, false);
+  setRes(pid, j);
+  await load();
+}
+async function doAction(pid, aid, btn){
+  let q = "/api/action?id=" + encodeURIComponent(pid) + "&action=" + encodeURIComponent(aid);
+  const card = document.getElementById("card_" + pid);
+  card.querySelectorAll(".op input[data-p], .op select[data-p]").forEach(el=>{
+    // 只取本操作自己的输入：用 id 前缀区分
+    if (el.id.indexOf("i_" + pid + "_" + aid + "_") === 0){
+      q += "&" + encodeURIComponent(el.dataset.p) + "=" + encodeURIComponent(el.value);
+    }
+  });
+  setBusy(btn, true, "执行中…");
+  const j = await api(q);
+  setBusy(btn, false);
+  setRes(pid, j);
+  await load();
+}
+async function doRaw(pid, btn){
+  const p = (document.getElementById("rp_" + pid) || {}).value || "/status";
+  const q = (document.getElementById("rq_" + pid) || {}).value || "";
+  setBusy(btn, true, "调用中…");
+  const j = await api("/api/raw?id=" + encodeURIComponent(pid)
+        + "&path=" + encodeURIComponent(p) + "&query=" + encodeURIComponent(q));
+  setBusy(btn, false);
+  setRes(pid, j);
+}
+async function doLog(pid){
+  const j = await api("/api/log?id=" + encodeURIComponent(pid));
+  const d = document.getElementById("res_" + pid);
+  if (!d) return;
+  d.style.display = "block";
+  const txt = (j && j.ok && Array.isArray(j.lines)) ? (j.lines.join("\n") || "(空)") : JSON.stringify(j);
+  d.innerHTML = "<pre>" + esc(txt) + "</pre>";
+}
+
+load();
+setInterval(()=>{
+  const a = document.activeElement;
+  if (a && (a.tagName === "INPUT" || a.tagName === "SELECT")) return;   // 别打断正在输入的
+  load();
+}, 6000);
+</script>
+</body>
+</html>

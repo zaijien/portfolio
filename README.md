@@ -2,10 +2,10 @@
 
 两个本地软件项目，分别面向直播互动和 A 股量化研究。一个处理实时事件并驱动语音与字幕输出，另一个把行情、策略实验和审计记录集中到研究工作台。
 
-| 项目 | 使用场景 | 技术重点 |
+| 项目 | 源码 | 配置与记录 |
 | --- | --- | --- |
-| [楷 · AI 直播 Agent](Kai-README.md) | B 站直播互动 | 实时事件处理、带记忆的对话、语音与 OBS 字幕、多进程管理 |
-| [LocalQuant Agent](LocalQuant-README.md) | A 股本地量化研究 | 多 Agent 研究、事件可交易性、历史回测、样本外验证、实验审计 |
+| [楷 · AI 直播 Agent](Kai-README.md) | [源码与启动说明](kai/) | [控制台配置](kai/#配置与启动) · [开发日志公开版](kai/docs/楷开发日志.txt) |
+| [LocalQuant Agent](LocalQuant-README.md) | [源码与启动说明](localquant/) | [配置模板](localquant/config/.env.example) |
 
 ## 楷 · AI 直播 Agent
 

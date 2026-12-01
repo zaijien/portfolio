@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalQuant 研究工作台</title>
+<style>
+  :root { --fg:#1f2328; --muted:#656d76; --line:#d0d7de; --bg:#f6f8fa; --accent:#0969da; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--fg); background:#fff; }
+  header { padding:12px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:16px; margin:0; }
+  header .note { color:var(--muted); font-size:12px; }
+  main { padding:16px 20px 60px; max-width:1200px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  input, select, button { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; background:var(--bg); }
+  tr.clickable:hover { background:#f6f8fa; cursor:pointer; }
+  .muted { color:var(--muted); }
+  .tag { display:inline-block; padding:1px 6px; border-radius:10px; font-size:12px; border:1px solid var(--line); }
+  .tag.ok { color:#1a7f37; border-color:#1a7f37; }
+  .tag.warn { color:#9a6700; border-color:#bf8700; }
+  .tag.bad { color:#cf222e; border-color:#cf222e; }
+  .pager { margin-top:12px; display:flex; gap:8px; align-items:center; }
+  section.card { border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  section.card > h2 { font-size:14px; margin:0 0 10px; }
+  .kv { display:grid; grid-template-columns:120px 1fr; gap:4px 12px; }
+  .kv div:nth-child(odd) { color:var(--muted); }
+  blockquote { margin:6px 0; padding:6px 10px; border-left:3px solid var(--line); background:var(--bg); }
+  pre { white-space:pre-wrap; word-break:break-word; background:var(--bg); padding:8px; border-radius:6px; font-size:12px; }
+  .run-list button { display:block; width:100%; text-align:left; margin-bottom:6px; }
+  .run-list button.active { border-color:var(--accent); color:var(--accent); }
+  a { color:var(--accent); }
+  .empty { color:var(--muted); font-style:italic; }
+  ul.tight { margin:4px 0; padding-left:20px; }
+  .market-actions { display:flex; gap:8px; margin:12px 0; }
+  .market-metrics { display:flex; flex-wrap:wrap; gap:8px 24px; margin:12px 0; }
+  .market-chart { display:block; width:100%; height:265px; margin:10px 0; }
+  .market-table { overflow:auto; margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LocalQuant 研究工作台</h1>
+  <a href="/strategy">策略研究</a>
+  <a href="/technical">技术快照</a>
+</header>
+<main id="app"></main>
+
+<script src="/static/market.js"></script>
+<script>
+const TYPE_LABEL = {
+  earnings_forecast:"业绩预告", earnings_flash:"业绩快报", periodic_report:"定期报告",
+  shareholder_change:"股东增减持", major_contract:"重大合同", m_and_a:"并购重组",
+  refinancing:"再融资", dividend:"分红", equity_incentive:"股权激励",
+  share_buyback:"股份回购", delisting_risk:"退市风险", risk_warning:"风险提示",
+  litigation:"诉讼", regulatory_penalty:"监管处罚", trading_halt:"停牌", other:"其他"
+};
+const WINDOW_LABEL = {
+  valid:["窗口已核验","ok"], partial:["窗口部分可用","warn"],
+  unavailable:["窗口不可用","bad"], unknown:["窗口未核验","warn"]
+};
+const STATUS_LABEL = { ok:["正常","ok"], warn:["注意","warn"], bad:["缺失/不可用","bad"] };
+
+const app = document.getElementById("app");
+const state = { page:1, size:20, stock:"", event_type:"", date_from:"", date_to:"" };
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function tag(text, kind){ return `<span class="tag ${kind||""}">${esc(text)}</span>`; }
+function typeLabel(t){ return TYPE_LABEL[t] || t || "未知类型"; }
+function fmtDate(d, t, p){
+  if(!d) return "—";
+  if(p === "minute" && t) return `${d} ${String(t).slice(11,16)}`;
+  return d;
+}
+function qs(){
+  const p = new URLSearchParams();
+  ["stock","event_type","date_from","date_to"].forEach(k => { if(state[k]) p.set(k, state[k]); });
+  p.set("page", state.page); p.set("size", state.size);
+  return p.toString();
+}
+async function getJson(url){
+  const response = await fetch(url);
+  if(!response.ok) throw new Error(`请求失败（HTTP ${response.status}）`);
+  return response.json();
+}
+
+/* ---------------------------------------------------------------- 列表 */
+async function renderList(){
+  if(!document.getElementById("list-results")){
+    app.innerHTML = `
+      <form class="filters" id="event-filters">
+        <input id="f-stock" placeholder="股票代码或名称">
+        <select id="f-type"><option value="">全部事件类型</option>
+          ${Object.keys(TYPE_LABEL).map(k => `<option value="${k}">${TYPE_LABEL[k]}</option>`).join("")}
+        </select>
+        <input id="f-from" type="date">
+        <input id="f-to" type="date">
+        <button class="primary" type="submit">筛选</button>
+        <button id="f-reset" type="button">重置</button>
+      </form>
+      <div id="list-results" aria-live="polite"></div>`;
+    document.getElementById("event-filters").onsubmit = event => {
+      event.preventDefault();
+      state.stock = document.getElementById("f-stock").value.trim();
+      state.event_type = document.getElementById("f-type").value;
+      state.date_from = document.getElementById("f-from").value;
+      state.date_to = document.getElementById("f-to").value;
+      state.page = 1;
+      navigateList();
+    };
+    document.getElementById("f-reset").onclick = () => {
+      Object.assign(state, {stock:"", event_type:"", date_from:"", date_to:"", page:1});
+      navigateList();
+    };
+  }
+  document.getElementById("f-stock").value = state.stock;
+  document.getElementById("f-type").value = state.event_type;
+  document.getElementById("f-from").value = state.date_from;
+  document.getElementById("f-to").value = state.date_to;
+  const results = document.getElementById("list-results");
+  const url = `api/events?${qs()}`;
+  const hash = location.hash;
+  results.inert = true;
+  let data;
+  try{
+    data = await getJson(url);
+  } catch(err){
+    if(location.hash === hash && results.isConnected){
+      results.inert = false;
+      results.innerHTML = `<p class="empty">加载失败：${esc(err.message)}</p>`;
+    }
+    return;
+  }
+  if(location.hash !== hash || !results.isConnected) return;
+  results.inert = false;
+  const rows = data.items.map(ev => {
+    const win = WINDOW_LABEL[ev.window_status] || ["—",""];
+    return `<tr class="clickable" data-id="${esc(ev.event_id)}">
+      <td>${esc(ev.stock_code)}<br><span class="muted">${esc(ev.stock_name || "未登记")}</span></td>
+      <td>${esc(typeLabel(ev.event_type))}<br><span class="muted">${esc(ev.event_id)}</span></td>
+      <td>${esc(fmtDate(ev.publish_date, ev.publish_time, ev.publish_time_precision))}</td>
+      <td>${ev.has_analysis ? tag("有分析","ok") : tag("仅公告","")}</td>
+      <td>${ev.has_outcome ? tag("有记录","ok") : tag("无记录","")}</td>
+      <td>${ev.has_judgment ? tag("有记录","ok") : tag("无记录","")}</td>
+      <td>${ev.window_status ? tag(win[0], win[1]) : '<span class="muted">—</span>'}</td>
+    </tr>`;
+  }).join("");
+
+  const pages = Math.max(1, Math.ceil(data.total / data.size));
+  results.innerHTML = `
+    <p class="muted">共 ${data.total} 条，第 ${data.page}/${pages} 页。
+      标题未入库，列表以「股票 + 事件类型 + 公告编号」标识。</p>
+    <table>
+      <thead><tr><th>股票</th><th>事件</th><th>公告时间</th><th>分析</th><th>执行模拟</th><th>判断评价</th><th>预测窗口</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" class="empty">没有匹配的事件</td></tr>`}</tbody>
+    </table>
+    <div class="pager">
+      <button id="prev" ${state.page<=1?"disabled":""}>上一页</button>
+      <span class="muted">${state.page} / ${pages}</span>
+      <button id="next" ${state.page>=pages?"disabled":""}>下一页</button>
+    </div>`;
+
+  document.getElementById("prev").onclick = () => { state.page--; location.hash = "#/" + qs(); };
+  document.getElementById("next").onclick = () => { state.page++; location.hash = "#/" + qs(); };
+  app.querySelectorAll("tr.clickable").forEach(tr => tr.onclick = () => {
+    location.hash = `#/event/${encodeURIComponent(tr.dataset.id)}?${qs()}`;
+  });
+}
+
+/* ---------------------------------------------------------------- 详情 */
+function announcementLink(event, locator){
+  const page = /(?:第\s*([1-9]\d*)\s*页|\b(?:page|p\.)\s*([1-9]\d*)(?![\d.]))/i.exec(locator || "");
+  const number = page && (page[1] || page[2]);
+  const anchor = number && Number(number) <= 20 ? `#page-${number}` : "";
+  return `<a href="/api/events/${encodeURIComponent(event.event_id)}/original${anchor}">${anchor ? `原文第 ${number} 页` : "原文"}</a>`;
+}
+
+function refersToAnnouncement(source, event){
+  if(!source || !event.has_archived_pdf) return false;
+  if(source === event.source_url) return true;
+  const rawPath = (event.raw_path || "").replaceAll("\\", "/");
+  const sourcePath = source.replaceAll("\\", "/");
+  if(rawPath && (sourcePath === rawPath || sourcePath.endsWith("/" + rawPath))) return true;
+  try{
+    const url = new URL(source);
+    const announcement = /^cninfo-(\d+)$/.exec(event.event_id);
+    return Boolean(announcement && /(^|\.)cninfo\.com\.cn$/i.test(url.hostname) &&
+      (url.searchParams.get("announcementId") === announcement[1] ||
+       url.pathname.endsWith(`/${announcement[1]}.pdf`)));
+  } catch {
+    return false;
+  }
+}
+
+function sourceLink(source, locator){
+  if(!source) return "无链接";
+  let url;
+  try{
+    url = new URL(source);
+  } catch {
+    return "无有效链接";
+  }
+  if(!["https:", "http:"].includes(url.protocol)) return "无有效链接";
+  const page = /(?:第\s*([1-9]\d*)\s*页|\b(?:page|p\.)\s*([1-9]\d*)(?![\d.]))/i.exec(locator || "");
+  const label = page && /\.pdf$/i.test(url.pathname) && !url.hash ? `原文第 ${page[1] || page[2]} 页` : "原文";
+  if(label !== "原文") url.hash = `page=${page[1] || page[2]}`;
+  return `<a href="${esc(url.href)}" target="_blank" rel="noopener">${label}</a>`;
+}
+
+function evidenceBlock(items, event){
+  if(!items || !items.length) return '<p class="empty">没有证据记录</p>';
+  return items.map(ev => `
+    <blockquote>
+      ${ev.quote ? `<div>「${esc(ev.quote)}」</div>` : `<div>${esc(ev.claim || "")}</div>`}
+      <div class="muted" style="font-size:12px;margin-top:4px">
+        ${ev.locator ? "定位：" + esc(ev.locator) + " · " : ""}
+        ${refersToAnnouncement(ev.source_url, event) ? announcementLink(event, ev.locator) : sourceLink(ev.source_url, ev.locator)}
+        ${ev.quote_locatable === false ? " · " + tag("引文不可定位","bad") : ""}
+      </div>
+    </blockquote>`).join("");
+}
+
+function newsBlock(run, event){
+  const p = run.prediction, w = run.window;
+  const win = WINDOW_LABEL[w.status] || ["—",""];
+  const evidence = p.evidence_json || [];
+  const counter = p.counter_evidence_json || [];
+  const outcomes = run.outcomes || [];
+  const judgments = run.judgments || [];
+
+  const outcomeRows = outcomes.map(o => `<tr>
+      <td>${esc(o.entry_window)}</td><td>${esc(o.holding_days)}</td>
+      <td>${esc(o.status)}${o.status_reason ? `<br><span class="muted">${esc(o.status_reason)}</span>` : ""}</td>
+      <td>${esc(o.entry_date || "—")}</td><td>${esc(o.exit_date || "—")}</td>
+      <td>${o.net_return == null ? "—" : (o.net_return*100).toFixed(2) + "%"}</td>
+    </tr>`).join("") || `<tr><td colspan="6" class="empty">没有执行结果</td></tr>`;
+
+  const judgmentRows = judgments.map(j => `<tr>
+      <td>${esc(j.holding_days)} 日</td><td>${esc(j.entry_date)}</td><td>${esc(j.exit_date)}</td>
+      <td>${j.stock_return == null ? "—" : (j.stock_return*100).toFixed(2) + "%"}</td>
+      <td>${j.benchmark_return == null ? "—" : (j.benchmark_return*100).toFixed(2) + "%"}</td>
+      <td>${j.excess_return == null ? "—" : (j.excess_return*100).toFixed(2) + "%"}</td>
+      <td>${j.within_band === 1 ? "是" : j.within_band === 0 ? "否" : "—"}</td>
+    </tr>`).join("") || `<tr><td colspan="7" class="empty">没有判断评价</td></tr>`;
+
+  return `
+  <section class="card"><h2>2. 分析与证据 <span class="muted">· 新闻分析</span></h2>
+    <div class="kv">
+      <div>方向</div><div>${esc(p.direction)}（市场方向 ${esc(p.market_direction || "—")}，动作 ${esc(p.trading_action || "—")}）</div>
+      <div>上涨概率</div><div>${p.p_up == null ? "未给出" : esc(p.p_up)}</div>
+      <div>置信度</div><div>${p.confidence == null ? "未给出" : esc(p.confidence)}</div>
+      <div>分析版本</div><div>${esc(p.analysis_version || "—")}</div>
+    </div>
+    <h3 style="font-size:13px;margin:12px 0 4px">支持证据</h3>${evidenceBlock(evidence, event)}
+    <h3 style="font-size:13px;margin:12px 0 4px">反驳证据</h3>${evidenceBlock(counter, event)}
+    <h3 style="font-size:13px;margin:12px 0 4px">不确定性</h3>
+    ${(p.uncertainty_json||[]).length ? `<ul class="tight">${p.uncertainty_json.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>` : '<p class="empty">未记录</p>'}
+  </section>
+
+  <section class="card"><h2>3. 预测窗口</h2>
+    <div class="kv">
+      <div>状态</div><div>${tag(win[0], win[1])}</div>
+      <div>窗口</div><div>${esc(w.start || "—")} ~ ${esc(w.end || "—")}（${esc(w.unit || "—")} ${esc(w.length ?? "—")}）</div>
+      <div>交易日历</div><div>${esc(w.calendar_version || "未记录")}</div>
+      <div>信息截止</div><div>${esc(w.information_cutoff_at || "未记录")}</div>
+    </div>
+    ${w.status && w.status !== "valid" ? `<p class="muted">窗口未通过校验，不进入正式评估。</p>` : ""}
+  </section>
+
+  <section class="card"><h2>4. 实际结果与评估</h2>
+    ${outcomes.length ? `<h3 style="font-size:13px;margin:4px 0">执行结果（${outcomes.length}）</h3>
+    <table><thead><tr><th>入场窗口</th><th>持有</th><th>状态</th><th>入场</th><th>出场</th><th>净收益</th></tr></thead>
+    <tbody>${outcomeRows}</tbody></table>` : '<p class="empty">没有执行结果（该预测可能非买入动作，或窗口未通过校验）</p>'}
+    ${judgments.length ? `<h3 style="font-size:13px;margin:14px 0 4px">判断评价（${judgments.length}）</h3>
+    <table><thead><tr><th>持有</th><th>入场</th><th>出场</th><th>个股</th><th>基准</th><th>超额</th><th>在带内</th></tr></thead>
+    <tbody>${judgmentRows}</tbody></table>` : '<p class="empty">没有判断评价</p>'}
+    <p class="muted">判断评价按 1/3/5 个交易日固定生成，评价的是「判断质量」，不是可执行收益。</p>
+  </section>`;
+}
+
+function comboBlock(run, event){
+  const subs = run.subtasks || [];
+  const byAgent = {};
+  subs.forEach(s => { (byAgent[s.agent_name] = byAgent[s.agent_name] || []).push(s); });
+  const blocks = Object.keys(byAgent).sort().map(agent => {
+    const items = byAgent[agent].map(s => `
+      <div style="margin-bottom:10px">
+        <div>${tag(agent, "ok")} ${s.error_message ? tag("错误","bad") : ""} <span class="muted">${esc(s.status)}</span></div>
+        <h3 style="font-size:13px;margin:8px 0 4px">结论</h3>
+        <pre>${esc(JSON.stringify(s.conclusion, null, 2))}</pre>
+        <h3 style="font-size:13px;margin:8px 0 4px">发现</h3>
+        <ul class="tight">${(s.findings||[]).map(f => `<li>${esc(f.summary || f.key)}</li>`).join("") || "<li class='empty'>无</li>"}</ul>
+        <h3 style="font-size:13px;margin:8px 0 4px">证据</h3>
+        ${evidenceBlock(s.evidence, event)}
+        <h3 style="font-size:13px;margin:8px 0 4px">不确定性</h3>
+        <ul class="tight">${(s.uncertainty||[]).map(u => `<li>${esc(u)}</li>`).join("") || "<li class='empty'>无</li>"}</ul>
+      </div>`).join("");
+    return `<div style="margin-bottom:16px"><h3 style="font-size:13px">${esc(agent)}</h3>${items}</div>`;
+  }).join("");
+
+  const relations = (run.relations || []).map(r =>
+    `<li>${tag(r.kind, r.kind === "apparent_conflict" ? "warn" : "")} <span class="muted">${esc(JSON.stringify(r.detail))}</span></li>`
+  ).join("") || "<li class='empty'>没有冲突记录</li>";
+
+  return `
+  <section class="card"><h2>2. 分析与证据 <span class="muted">· 组合协作（${subs.length} 个子任务）</span></h2>
+    ${blocks || '<p class="empty">没有子任务输出</p>'}
+    <h3 style="font-size:13px;margin:14px 0 4px">冲突与缺失</h3>
+    <ul class="tight">${relations}</ul>
+  </section>
+  <section class="card"><h2>3. 预测窗口</h2>
+    <p class="empty">组合协作不产生预测窗口；窗口只存在于新闻分析轮次。</p>
+  </section>
+  <section class="card"><h2>4. 实际结果与评估</h2>
+    <p class="empty">组合协作不产生执行结果与判断评价。</p>
+  </section>`;
+}
+
+async function renderDetail(eventId, runKey){
+  const hash = location.hash;
+  const url = `api/events/${encodeURIComponent(eventId)}`;
+  const meta = await getJson(url);
+  const ev = meta.event;
+  const back = "#/" + qs();
+  const runs = meta.runs || [];
+  const active = runKey && runs.some(r => r.key === runKey) ? runKey : meta.default_run;
+
+  let detail = null;
+  let detailError = "";
+  if(active){
+    try{
+      detail = await getJson(`${url}/runs/${encodeURIComponent(active)}`);
+    } catch(err){
+      detailError = err.message;
+    }
+  }
+  if(location.hash !== hash) return;
+
+  const runButtons = runs.map(r => `
+    <button data-run="${esc(r.key)}" class="${r.key===active?"active":""}">
+      ${esc(r.label)}<br><span class="muted" style="font-size:12px">${esc(r.created_at || "")}</span>
+    </button>`).join("") || '<p class="empty">该事件没有分析运行</p>';
+
+  const body = detail ? (detail.kind === "combo" ? comboBlock(detail, ev) : newsBlock(detail, ev))
+    : `<p class="empty">${detailError ? "分析加载失败：" + esc(detailError) : "该事件没有分析运行"}</p>`;
+
+  app.innerHTML = `
+    <p><a href="${back}">← 返回列表</a></p>
+    <section class="card">
+      <h2>1. 公告与时间</h2>
+      <div class="kv">
+        <div>标题</div><div class="muted">未入库（当前以股票与事件类型标识）</div>
+        <div>股票</div><div>${esc(ev.stock_code)} ${esc(ev.stock_name || "")}</div>
+        <div>事件类型</div><div>${esc(typeLabel(ev.event_type))}</div>
+        <div>发布日期</div><div>${esc(ev.publish_date)} ${ev.publish_time_precision === "minute" ? esc(String(ev.publish_time||"").slice(11,16)) : ""}（精度 ${esc(ev.publish_time_precision)}）</div>
+        <div>入库时间</div><div>${esc(ev.ingest_time || "未记录")}</div>
+        <div>来源</div><div>${esc(ev.source || "")} ${ev.has_archived_pdf ? announcementLink(ev) : sourceLink(ev.source_url)}</div>
+        <div>公告编号</div><div>${esc(ev.event_id)}</div>
+      </div>
+    </section>
+    ${runs.length ? `<section class="card"><h2>分析运行</h2><div class="run-list">${runButtons}</div></section>` : ""}
+    ${detail?.kind === "news" ? '<section class="card" id="event-market"><h2>公告前市场与事后回放</h2><p class="muted">正在读取本机日线…</p></section>' : ""}
+    ${body}`;
+
+  const marketPanel = document.getElementById("event-market");
+  if(marketPanel) mountMarketPanel(marketPanel, `${url}/runs/${encodeURIComponent(active)}/market`);
+
+  app.querySelectorAll("button[data-run]").forEach(btn => btn.onclick = () => {
+    location.hash = `#/event/${encodeURIComponent(eventId)}?${qs()}&run=${encodeURIComponent(btn.dataset.run)}`;
+  });
+}
+
+/* ---------------------------------------------------------------- 路由 */
+async function route(){
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = raw.split("?");
+  const params = new URLSearchParams(queryPart ?? (pathPart.includes("=") ? pathPart : ""));
+  state.stock = params.get("stock") || "";
+  state.event_type = params.get("event_type") || "";
+  state.date_from = params.get("date_from") || "";
+  state.date_to = params.get("date_to") || "";
+  state.page = Number(params.get("page") || 1);
+
+  if(pathPart.startsWith("event/")){
+    const eventId = decodeURIComponent(pathPart.slice("event/".length));
+    await renderDetail(eventId, params.get("run") || "");
+  } else {
+    await renderList();
+  }
+}
+
+function loadRoute(){
+  const hash = location.hash;
+  route().catch(err => {
+    if(location.hash === hash){
+      app.innerHTML = `<p><a href="#/?${qs()}">← 返回列表</a></p><p class="empty">加载失败：${esc(err.message)}</p>`;
+    }
+  });
+}
+function navigateList(){
+  const hash = "#/?" + qs();
+  if(location.hash === hash) loadRoute();
+  else location.hash = hash;
+}
+window.addEventListener("hashchange", loadRoute);
+loadRoute();
+</script>
+</body>
+</html>

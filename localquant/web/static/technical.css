@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  font: 15px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+  color: #172b3a;
+  background: #f3f6f9;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.topbar { background: #fff; border-bottom: 1px solid #d3dfe8; }
+nav, main { max-width: 1100px; margin: auto; padding: 15px clamp(12px, 4vw, 30px); }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+nav a { color: #315470; text-decoration: none; }
+nav [aria-current] { color: #074fa0; font-weight: 700; }
+.brand { font-weight: 800; letter-spacing: .02em; }
+h1 { font-size: clamp(24px, 4vw, 32px); margin: 12px 0 5px; }
+h2 { font-size: 18px; margin: 0; }
+.note { margin: 6px 0 14px; color: #506578; }
+.panel { min-width: 0; background: #fff; border: 1px solid #d3dfe8; border-radius: 10px; padding: clamp(11px, 3vw, 20px); margin-bottom: 14px; }
+form { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; align-items: end; gap: 12px; }
+label { display: grid; gap: 5px; min-width: 0; }
+input, button { font: inherit; color: inherit; min-width: 0; border: 1px solid #a8bdcc; border-radius: 6px; background: #fff; padding: 8px 10px; }
+button { cursor: pointer; background: #0a539c; border-color: #0a539c; color: #fff; font-weight: 650; }
+button:disabled { cursor: wait; opacity: .6; }
+button.secondary { background: #fff; color: #0a539c; }
+.heading { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: start; justify-content: space-between; }
+canvas { display: block; width: 100%; height: 280px; }
+.table { overflow: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 8px; border-bottom: 1px solid #dce5ee; white-space: nowrap; }
+thead { background: #edf3f9; }
+tbody th { font-weight: 550; }
+summary { cursor: pointer; font-weight: 650; }
+#sources { overflow-wrap: anywhere; }
+.error { color: #a12016; }
+@media (max-width: 720px) {
+  form { grid-template-columns: 1fr 1fr; }
+  canvas { height: 230px; }
+}
+@media (max-width: 410px) {
+  form { grid-template-columns: 1fr; }
+  th, td { padding: 8px 5px; }
+  thead th, tbody th, td:last-child { white-space: normal; }
+}

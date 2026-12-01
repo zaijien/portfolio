@@ -1,0 +1,1207 @@
+{
+  "contract_version": "v0",
+  "serialization": {
+    "minimal": "{\"contract_version\":\"v0\",\"task_id\":\"t-min\",\"agent_name\":\"market\",\"agent_version\":\"v0\",\"agent_kind\":\"analyst\",\"as_of\":\"2025-06-30T15:00:00+08:00\",\"data_versions\":[],\"skill_versions\":[],\"findings\":[{\"key\":\"price_return\",\"summary\":\"5 日收益 5%\",\"value\":0.05,\"tags\":[]}],\"evidence\":[{\"claim\":\"收益\",\"locator\":\"k1\",\"quote\":null,\"value\":0.05,\"source_url\":null,\"publish_date\":null,\"quote_locatable\":null}],\"uncertainty\":[\"样本不足\"],\"missing_information\":[],\"conclusion\":{},\"predictions\":[{\"subject\":\"CN_STOCK_SZSE_300035\",\"metric\":\"up_5d\",\"horizon_days\":5,\"direction\":\"up\",\"p_up\":null,\"p_flat\":null,\"p_down\":null,\"calibration\":\"uncalibrated\",\"falsification\":[\"若 5 日收益 <= 0 则错误\"]}],\"self_confidence\":null,\"metrics\":{}}",
+    "multi": "{\"contract_version\":\"v0\",\"task_id\":\"t-multi\",\"agent_name\":\"news\",\"agent_version\":\"v0\",\"agent_kind\":\"analyst\",\"as_of\":\"2025-06-30T15:00:00+08:00\",\"data_versions\":[\"dv-1\"],\"skill_versions\":[\"skill-1\"],\"findings\":[{\"key\":\"contract_amount\",\"summary\":\"合同金额 10 亿\",\"value\":1000000000.0,\"tags\":[]},{\"key\":\"unknown_key\",\"summary\":\"词表外字段\",\"value\":1.0,\"tags\":[]},{\"key\":\"market_regime\",\"summary\":\"风险偏好下降\",\"value\":\"risk_off\",\"tags\":[\"negative\"]}],\"evidence\":[{\"claim\":\"公告\",\"locator\":\"第 1 页\",\"quote\":\"合同金额 10 亿元\",\"value\":null,\"source_url\":\"https://example.com/a\",\"publish_date\":\"2024-07-10\",\"quote_locatable\":true},{\"claim\":\"行情\",\"locator\":\"kline\",\"quote\":null,\"value\":0.32,\"source_url\":null,\"publish_date\":null,\"quote_locatable\":null}],\"uncertainty\":[\"公告未披露对手方\"],\"missing_information\":[\"对手方信息\"],\"conclusion\":{\"event_type\":\"contract\"},\"predictions\":[{\"subject\":\"CN_STOCK_SZSE_300035\",\"metric\":\"up_5d\",\"horizon_days\":5,\"direction\":\"up\",\"p_up\":null,\"p_flat\":null,\"p_down\":null,\"calibration\":\"uncalibrated\",\"falsification\":[\"若 5 日收益 <= 0 则错误\"]}],\"self_confidence\":null,\"metrics\":{}}",
+    "evaluator": "{\"contract_version\":\"v0\",\"task_id\":\"t-eval\",\"agent_name\":\"quant\",\"agent_version\":\"v0\",\"agent_kind\":\"evaluator\",\"as_of\":\"2025-06-30T15:00:00+08:00\",\"data_versions\":[],\"skill_versions\":[],\"findings\":[{\"key\":\"volume_ratio\",\"summary\":\"量比 1.8\",\"value\":1.8,\"tags\":[]}],\"evidence\":[{\"claim\":\"量比\",\"locator\":\"f1\",\"quote\":null,\"value\":1.8,\"source_url\":null,\"publish_date\":null,\"quote_locatable\":null}],\"uncertainty\":[\"未复权\"],\"missing_information\":[],\"conclusion\":{},\"predictions\":[],\"self_confidence\":null,\"metrics\":{\"sharpe\":0.4}}",
+    "db_run-20f1601c9139_market": "{\"contract_version\":\"v0\",\"task_id\":\"lt-20261118005423:market\",\"agent_name\":\"market\",\"agent_version\":\"v0\",\"agent_kind\":\"analyst\",\"as_of\":\"2026-11-18T00:54:23+08:00\",\"data_versions\":[\"market-bars:000001:2026-11-18\"],\"skill_versions\":[],\"findings\":[{\"key\":\"trend_state\",\"summary\":\"趋势状态 risk_off\",\"value\":\"risk_off\",\"tags\":[]},{\"key\":\"ret_20d\",\"summary\":\"20 日收益 -4.04%\",\"value\":-0.04036815630044677,\"tags\":[]},{\"key\":\"ret_60d\",\"summary\":\"60 日收益 -10.00%\",\"value\":-0.09995103762570157,\"tags\":[]},{\"key\":\"volatility\",\"summary\":\"20 日年化波动 15.4%\",\"value\":0.15358721741216236,\"tags\":[]},{\"key\":\"drawdown\",\"summary\":\"距 60 日高点 -10.17%\",\"value\":-0.1016765656717541,\"tags\":[]}],\"evidence\":[{\"claim\":\"指数最新收盘价\",\"locator\":\"index 000001 daily close, date=2026-11-18\",\"quote\":null,\"value\":3584.58,\"source_url\":\"https://quote.eastmoney.com\",\"publish_date\":\"2026-11-18\",\"quote_locatable\":true},{\"claim\":\"5 日上涨基率（250 个历史样本，仅用 as_of 之前数据）\",\"locator\":\"index 000001, forward 5d, window<=2026-11-18\",\"quote\":null,\"value\":0.492,\"source_url\":null,\"publish_date\":null,\"quote_locatable\":true}],\"uncertainty\":[\"基率是历史频率，未做模型校准，不能当作概率预测使用\",\"单指数代理全市场，未覆盖行业与风格差异\",\"基率仅 250 个样本，估计误差较大\"],\"missing_information\":[\"缺少市场宽度、成交额与资金流数据\"],\"conclusion\":{\"regime\":\"risk_off\",\"index_code\":\"000001\",\"close\":3584.58,\"ret_20d\":-0.04036815630044677,\"ret_60d\":-0.09995103762570157,\"ma20\":3654.6575000000003,\"ma60\":3805.6584999999995,\"vol_20d\":0.15358721741216236,\"drawdown_60d\":-0.1016765656717541,\"base_rate_up_5d\":0.492,\"base_rate_samples\":250},\"predictions\":[{\"subject\":\"000001\",\"metric\":\"index_up_5d\",\"horizon_days\":5,\"direction\":\"down\",\"p_up\":0.492,\"p_flat\":0.0,\"p_down\":0.508,\"calibration\":\"uncalibrated\",\"falsification\":[\"若 5 个交易日后指数收益 ≤ 0，则本预测错误\",\"若以 as_of 为界的历史基率被重新计算后与本次不一致，则数据版本有问题\"]}],\"self_confidence\":null,\"metrics\":{\"bars_used\":477.0}}",
+    "db_run-20f1601c9139_news": "{\"contract_version\":\"v0\",\"task_id\":\"news-cninfo-1224724069\",\"agent_name\":\"news\",\"agent_version\":\"prompt-v1\",\"agent_kind\":\"analyst\",\"as_of\":\"2026-11-18T00:54:23+08:00\",\"data_versions\":[\"probe-001:4a559ebfe103\"],\"skill_versions\":[],\"findings\":[{\"key\":\"event_type\",\"summary\":\"shareholder_change\",\"value\":\"shareholder_change\",\"tags\":[]},{\"key\":\"market_direction\",\"summary\":\"down\",\"value\":\"down\",\"tags\":[]},{\"key\":\"evidence_count\",\"summary\":\"4 条证据，全部可定位\",\"value\":4.0,\"tags\":[]}],\"evidence\":[{\"claim\":\"公司董事兼副总裁拟通过集中竞价方式减持，构成内部人减持信号\",\"locator\":\"重要内容提示/减持计划的主要内容\",\"quote\":\"公司董事兼副总裁许纪忠先生拟通过集中竞价方式减持所持公司股份不超过 2,000,000 股\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"本次减持主体之间不存在一致行动关系，属于多名董监高分散的减持安排\",\"locator\":\"一、减持主体的基本情况 末段\",\"quote\":\"上述减持主体无一致行动人。\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"减持计划本身存在实施时间、价格及是否完成的不确定性\",\"locator\":\"三、减持计划相关风险提示/(一)\",\"quote\":\"本次减持计划存在减持时间、减持价格的不确定性，也存在是否按期实施完成的不确定性。\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"公告明确本次减持不会导致上市公司控制权变更\",\"locator\":\"三、减持计划相关风险提示/(二)\",\"quote\":\"减持计划实施是否可能导致上市公司控制权发生变更的风险\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true}],\"uncertainty\":[\"公告仅给出减持数量上限，实际减持规模、节奏与价格均不确定，最终冲击可能远小于上限\",\"拟减持股份合计占总股本比例较小（各主体单笔均不超过0.1312%），对股价的实质影响可能有限\",\"公告未提供公司同期经营、估值或市场环境信息，无法判断减持信号在当期市场中的相对强度\",\"仅有公告日期，无发布时刻，无法判断当日盘中/盘后信息消化情况\"],\"missing_information\":[],\"conclusion\":{\"event_type\":\"shareholder_change\",\"market_direction\":\"down\",\"trading_action\":null,\"info_sufficiency\":\"unknown\"},\"predictions\":[{\"subject\":\"603225\",\"metric\":\"event_shareholder_change_direction\",\"horizon_days\":10,\"direction\":\"down\",\"p_up\":null,\"p_flat\":null,\"p_down\":null,\"calibration\":\"uncalibrated\",\"falsification\":[\"公告仅给出减持数量上限，实际减持规模、节奏与价格均不确定，最终冲击可能远小于上限\"]}],\"self_confidence\":null,\"metrics\":{}}",
+    "db_run-41b701392bc0_market": "{\"contract_version\":\"v0\",\"task_id\":\"lt-20261118005549:market\",\"agent_name\":\"market\",\"agent_version\":\"v0\",\"agent_kind\":\"analyst\",\"as_of\":\"2026-11-18T00:55:49+08:00\",\"data_versions\":[\"market-bars:000001:2026-11-18\"],\"skill_versions\":[],\"findings\":[{\"key\":\"trend_state\",\"summary\":\"趋势状态 risk_off\",\"value\":\"risk_off\",\"tags\":[]},{\"key\":\"ret_20d\",\"summary\":\"20 日收益 -4.04%\",\"value\":-0.04036815630044677,\"tags\":[]},{\"key\":\"ret_60d\",\"summary\":\"60 日收益 -10.00%\",\"value\":-0.09995103762570157,\"tags\":[]},{\"key\":\"volatility\",\"summary\":\"20 日年化波动 15.4%\",\"value\":0.15358721741216236,\"tags\":[]},{\"key\":\"drawdown\",\"summary\":\"距 60 日高点 -10.17%\",\"value\":-0.1016765656717541,\"tags\":[]}],\"evidence\":[{\"claim\":\"指数最新收盘价\",\"locator\":\"index 000001 daily close, date=2026-11-18\",\"quote\":null,\"value\":3584.58,\"source_url\":\"https://quote.eastmoney.com\",\"publish_date\":\"2026-11-18\",\"quote_locatable\":true},{\"claim\":\"5 日上涨基率（250 个历史样本，仅用 as_of 之前数据）\",\"locator\":\"index 000001, forward 5d, window<=2026-11-18\",\"quote\":null,\"value\":0.492,\"source_url\":null,\"publish_date\":null,\"quote_locatable\":true}],\"uncertainty\":[\"基率是历史频率，未做模型校准，不能当作概率预测使用\",\"单指数代理全市场，未覆盖行业与风格差异\",\"基率仅 250 个样本，估计误差较大\"],\"missing_information\":[\"缺少市场宽度、成交额与资金流数据\"],\"conclusion\":{\"regime\":\"risk_off\",\"index_code\":\"000001\",\"close\":3584.58,\"ret_20d\":-0.04036815630044677,\"ret_60d\":-0.09995103762570157,\"ma20\":3654.6575000000003,\"ma60\":3805.6584999999995,\"vol_20d\":0.15358721741216236,\"drawdown_60d\":-0.1016765656717541,\"base_rate_up_5d\":0.492,\"base_rate_samples\":250},\"predictions\":[{\"subject\":\"000001\",\"metric\":\"index_up_5d\",\"horizon_days\":5,\"direction\":\"down\",\"p_up\":0.492,\"p_flat\":0.0,\"p_down\":0.508,\"calibration\":\"uncalibrated\",\"falsification\":[\"若 5 个交易日后指数收益 ≤ 0，则本预测错误\",\"若以 as_of 为界的历史基率被重新计算后与本次不一致，则数据版本有问题\"]}],\"self_confidence\":null,\"metrics\":{\"bars_used\":477.0}}",
+    "db_run-41b701392bc0_news": "{\"contract_version\":\"v0\",\"task_id\":\"news-cninfo-1224724069\",\"agent_name\":\"news\",\"agent_version\":\"prompt-v1\",\"agent_kind\":\"analyst\",\"as_of\":\"2026-11-18T00:55:49+08:00\",\"data_versions\":[\"probe-001:4a559ebfe103\"],\"skill_versions\":[],\"findings\":[{\"key\":\"event_type\",\"summary\":\"shareholder_change\",\"value\":\"shareholder_change\",\"tags\":[]},{\"key\":\"market_direction\",\"summary\":\"down\",\"value\":\"down\",\"tags\":[]},{\"key\":\"evidence_count\",\"summary\":\"4 条证据，全部可定位\",\"value\":4.0,\"tags\":[]}],\"evidence\":[{\"claim\":\"公司董事兼副总裁拟通过集中竞价方式减持，构成内部人减持信号\",\"locator\":\"重要内容提示/减持计划的主要内容\",\"quote\":\"公司董事兼副总裁许纪忠先生拟通过集中竞价方式减持所持公司股份不超过 2,000,000 股\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"本次减持主体之间不存在一致行动关系，属于多名董监高分散的减持安排\",\"locator\":\"一、减持主体的基本情况 末段\",\"quote\":\"上述减持主体无一致行动人。\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"减持计划本身存在实施时间、价格及是否完成的不确定性\",\"locator\":\"三、减持计划相关风险提示/(一)\",\"quote\":\"本次减持计划存在减持时间、减持价格的不确定性，也存在是否按期实施完成的不确定性。\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"公告明确本次减持不会导致上市公司控制权变更\",\"locator\":\"三、减持计划相关风险提示/(二)\",\"quote\":\"减持计划实施是否可能导致上市公司控制权发生变更的风险\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true}],\"uncertainty\":[\"公告仅给出减持数量上限，实际减持规模、节奏与价格均不确定，最终冲击可能远小于上限\",\"拟减持股份合计占总股本比例较小（各主体单笔均不超过0.1312%），对股价的实质影响可能有限\",\"公告未提供公司同期经营、估值或市场环境信息，无法判断减持信号在当期市场中的相对强度\",\"仅有公告日期，无发布时刻，无法判断当日盘中/盘后信息消化情况\"],\"missing_information\":[],\"conclusion\":{\"event_type\":\"shareholder_change\",\"market_direction\":\"down\",\"trading_action\":null,\"info_sufficiency\":\"unknown\"},\"predictions\":[{\"subject\":\"603225\",\"metric\":\"event_shareholder_change_direction\",\"horizon_days\":10,\"direction\":\"down\",\"p_up\":null,\"p_flat\":null,\"p_down\":null,\"calibration\":\"uncalibrated\",\"falsification\":[\"公告仅给出减持数量上限，实际减持规模、节奏与价格均不确定，最终冲击可能远小于上限\"]}],\"self_confidence\":null,\"metrics\":{}}",
+    "db_run-645ea7ef4cd7_news": "{\"contract_version\":\"v0\",\"task_id\":\"news-cninfo-1224724069\",\"agent_name\":\"news\",\"agent_version\":\"prompt-v1\",\"agent_kind\":\"analyst\",\"as_of\":\"2026-11-18T01:21:38+08:00\",\"data_versions\":[\"probe-001:4a559ebfe103\"],\"skill_versions\":[],\"findings\":[{\"key\":\"event_type\",\"summary\":\"shareholder_change\",\"value\":\"shareholder_change\",\"tags\":[]},{\"key\":\"market_direction\",\"summary\":\"down\",\"value\":\"down\",\"tags\":[]},{\"key\":\"evidence_count\",\"summary\":\"4 条证据，全部可定位\",\"value\":4.0,\"tags\":[]}],\"evidence\":[{\"claim\":\"公司董事兼副总裁拟通过集中竞价方式减持，构成内部人减持信号\",\"locator\":\"重要内容提示/减持计划的主要内容\",\"quote\":\"公司董事兼副总裁许纪忠先生拟通过集中竞价方式减持所持公司股份不超过 2,000,000 股\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"本次减持主体之间不存在一致行动关系，属于多名董监高分散的减持安排\",\"locator\":\"一、减持主体的基本情况 末段\",\"quote\":\"上述减持主体无一致行动人。\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"减持计划本身存在实施时间、价格及是否完成的不确定性\",\"locator\":\"三、减持计划相关风险提示/(一)\",\"quote\":\"本次减持计划存在减持时间、减持价格的不确定性，也存在是否按期实施完成的不确定性。\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true},{\"claim\":\"公告明确本次减持不会导致上市公司控制权变更\",\"locator\":\"三、减持计划相关风险提示/(二)\",\"quote\":\"减持计划实施是否可能导致上市公司控制权发生变更的风险\",\"value\":null,\"source_url\":\"https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641\",\"publish_date\":\"2025-10-22\",\"quote_locatable\":true}],\"uncertainty\":[\"公告仅给出减持数量上限，实际减持规模、节奏与价格均不确定，最终冲击可能远小于上限\",\"拟减持股份合计占总股本比例较小（各主体单笔均不超过0.1312%），对股价的实质影响可能有限\",\"公告未提供公司同期经营、估值或市场环境信息，无法判断减持信号在当期市场中的相对强度\",\"仅有公告日期，无发布时刻，无法判断当日盘中/盘后信息消化情况\"],\"missing_information\":[],\"conclusion\":{\"event_type\":\"shareholder_change\",\"market_direction\":\"down\",\"trading_action\":null,\"info_sufficiency\":\"unknown\"},\"predictions\":[{\"subject\":\"603225\",\"metric\":\"event_shareholder_change_direction\",\"horizon_days\":10,\"direction\":\"down\",\"p_up\":null,\"p_flat\":null,\"p_down\":null,\"calibration\":\"uncalibrated\",\"falsification\":[\"公告仅给出减持数量上限，实际减持规模、节奏与价格均不确定，最终冲击可能远小于上限\"]}],\"self_confidence\":null,\"metrics\":{}}"
+  },
+  "claims": {
+    "minimal": [
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "price_return",
+        "text": "5 日收益 5%",
+        "agent_name": "market",
+        "predicate_original": null,
+        "value": 0.05,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "mapped",
+        "mapped_vocab_version": "v1",
+        "conflict_eligible": true,
+        "notes": null
+      }
+    ],
+    "multi": [
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "contract_amount",
+        "text": "合同金额 10 亿",
+        "agent_name": "news",
+        "predicate_original": null,
+        "value": 1000000000.0,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://example.com/a",
+            "quote_hash": "b0c7de4029d89f25",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "mapped",
+        "mapped_vocab_version": "v1",
+        "conflict_eligible": true,
+        "notes": null
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "unknown_key",
+        "text": "词表外字段",
+        "agent_name": "news",
+        "predicate_original": "unknown_key",
+        "value": 1.0,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://example.com/a",
+            "quote_hash": "b0c7de4029d89f25",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "market_regime",
+        "text": "风险偏好下降",
+        "agent_name": "news",
+        "predicate_original": null,
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "negative",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://example.com/a",
+            "quote_hash": "b0c7de4029d89f25",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "mapped",
+        "mapped_vocab_version": "v1",
+        "conflict_eligible": true,
+        "notes": null
+      }
+    ],
+    "evaluator": [
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "quant",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "volume_ratio",
+        "text": "量比 1.8",
+        "agent_name": "quant",
+        "predicate_original": null,
+        "value": 1.8,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "mapped",
+        "mapped_vocab_version": "v1",
+        "conflict_eligible": true,
+        "notes": null
+      }
+    ],
+    "db_run-20f1601c9139_market": [
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "trend_state",
+        "text": "趋势状态 risk_off",
+        "agent_name": "market",
+        "predicate_original": "trend_state",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "ret_20d",
+        "text": "20 日收益 -4.04%",
+        "agent_name": "market",
+        "predicate_original": "ret_20d",
+        "value": -0.04036815630044677,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "ret_60d",
+        "text": "60 日收益 -10.00%",
+        "agent_name": "market",
+        "predicate_original": "ret_60d",
+        "value": -0.09995103762570157,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "volatility",
+        "text": "20 日年化波动 15.4%",
+        "agent_name": "market",
+        "predicate_original": "volatility",
+        "value": 0.15358721741216236,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "drawdown",
+        "text": "距 60 日高点 -10.17%",
+        "agent_name": "market",
+        "predicate_original": "drawdown",
+        "value": -0.1016765656717541,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      }
+    ],
+    "db_run-20f1601c9139_news": [
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "event_type",
+        "text": "shareholder_change",
+        "agent_name": "news",
+        "predicate_original": "event_type",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "market_direction",
+        "text": "down",
+        "agent_name": "news",
+        "predicate_original": "market_direction",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "evidence_count",
+        "text": "4 条证据，全部可定位",
+        "agent_name": "news",
+        "predicate_original": "evidence_count",
+        "value": 4.0,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      }
+    ],
+    "db_run-41b701392bc0_market": [
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "trend_state",
+        "text": "趋势状态 risk_off",
+        "agent_name": "market",
+        "predicate_original": "trend_state",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "ret_20d",
+        "text": "20 日收益 -4.04%",
+        "agent_name": "market",
+        "predicate_original": "ret_20d",
+        "value": -0.04036815630044677,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "ret_60d",
+        "text": "60 日收益 -10.00%",
+        "agent_name": "market",
+        "predicate_original": "ret_60d",
+        "value": -0.09995103762570157,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "volatility",
+        "text": "20 日年化波动 15.4%",
+        "agent_name": "market",
+        "predicate_original": "volatility",
+        "value": 0.15358721741216236,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "market",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "drawdown",
+        "text": "距 60 日高点 -10.17%",
+        "agent_name": "market",
+        "predicate_original": "drawdown",
+        "value": -0.1016765656717541,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://quote.eastmoney.com",
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": null,
+            "quote_hash": null,
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      }
+    ],
+    "db_run-41b701392bc0_news": [
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "event_type",
+        "text": "shareholder_change",
+        "agent_name": "news",
+        "predicate_original": "event_type",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "market_direction",
+        "text": "down",
+        "agent_name": "news",
+        "predicate_original": "market_direction",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "evidence_count",
+        "text": "4 条证据，全部可定位",
+        "agent_name": "news",
+        "predicate_original": "evidence_count",
+        "value": 4.0,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      }
+    ],
+    "db_run-645ea7ef4cd7_news": [
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "event_type",
+        "text": "shareholder_change",
+        "agent_name": "news",
+        "predicate_original": "event_type",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "analysis",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "market_direction",
+        "text": "down",
+        "agent_name": "news",
+        "predicate_original": "market_direction",
+        "value": null,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      },
+      {
+        "run_id": "run-baseline",
+        "kind": "fact",
+        "produced_by": "news",
+        "subject_id": "CN_STOCK_SZSE_300035",
+        "predicate": "evidence_count",
+        "text": "4 条证据，全部可定位",
+        "agent_name": "news",
+        "predicate_original": "evidence_count",
+        "value": 4.0,
+        "unit": null,
+        "measurement_basis": null,
+        "time_window": null,
+        "polarity": "na",
+        "parents": [],
+        "evidence": [
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 0,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "44e7dcc4a3e45ca8",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 1,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "8344aa1963388860",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 2,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "37a65dd4b68aca8d",
+            "data_key": null,
+            "computation": null
+          },
+          {
+            "subtask_id": "st-baseline",
+            "evidence_index": 3,
+            "evidence_type": "text",
+            "source_url": "https://www.cninfo.com.cn/new/disclosure/detail?stockCode=603225&announcementId=1224724069&orgId=9900023641",
+            "quote_hash": "080170382a74b804",
+            "data_key": null,
+            "computation": null
+          }
+        ],
+        "evidence_linkage": "report_level",
+        "reason": null,
+        "isolated": false,
+        "mapping_status": "unmapped",
+        "mapped_vocab_version": null,
+        "conflict_eligible": false,
+        "notes": "{\"reason\": \"predicate_not_in_vocabulary\", \"vocab_version\": \"v1\"}"
+      }
+    ]
+  }
+}

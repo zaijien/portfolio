@@ -1,0 +1,69 @@
+{
+  "name": "netease_music",
+  "version": "0.2.0",
+  "description": "网易云音乐插件：点歌/切歌/暂停/继续/停止/队列，双队列（观众插队 VIP + 正常）+ MCI 后台播放内核 + HTTP API",
+  "type": "tool",
+  "entry": "entry.js",
+  "entry_py": "netease_api.py",
+  "control_port": 8084,
+  "default_enabled": false,
+  "author": "楷项目组",
+  "actions": [
+    {
+      "id": "command",
+      "label": "点歌 / 下命令",
+      "path": "/command",
+      "params": [
+        {
+          "name": "cmd",
+          "label": "歌名或命令",
+          "type": "text",
+          "required": true,
+          "placeholder": "点歌 晴天"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "label": "下一首",
+      "path": "/next",
+      "params": []
+    },
+    {
+      "id": "pause",
+      "label": "暂停",
+      "path": "/pause",
+      "params": []
+    },
+    {
+      "id": "resume",
+      "label": "继续",
+      "path": "/resume",
+      "params": []
+    },
+    {
+      "id": "stop",
+      "label": "停止并清空",
+      "path": "/stop",
+      "params": []
+    },
+    {
+      "id": "volume",
+      "label": "音量",
+      "path": "/volume",
+      "hint": "只在这里人工调；凯的弹幕/语音链路完全不识别音量指令",
+      "params": [
+        {
+          "name": "value",
+          "label": "音量 0-1000",
+          "type": "range",
+          "min": 0,
+          "max": 1000,
+          "step": 20,
+          "value": 500,
+          "apply_on_change": true
+        }
+      ]
+    }
+  ]
+}
